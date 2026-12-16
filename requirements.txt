@@ -1,0 +1,4 @@
+playwright==1.65.3
+pydantic>=2,<3
+groq>=0.31,<1
+python-dotenv>=1,<2

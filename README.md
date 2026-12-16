@@ -1,0 +1,157 @@
+# Browsing AI — Milestones 03–05: Browser Engine and Structured Tools
+
+The project keeps one visible Google Chrome instance open for an interactive browsing session. It reuses one isolated browser context and page to visit multiple websites, reports navigation details, and supports page interactions and link extraction. Its structured tool layer validates JSON instructions with Pydantic v2 before routing them to the browser engine. There is no real LLM, database, or web framework.
+
+## Files and components
+
+- `main.py` contains the interactive `main()` function. It starts Playwright, launches Chrome once, creates one isolated browser context and page, and repeatedly asks for URLs until the user enters `quit`, `exit`, or `q`. It closes the context and browser in `finally` blocks, including when interrupted with Ctrl+C.
+- `browser/` is the browser engine package.
+  - `browser/__init__.py` exports `BrowserEngine` so callers can import it with `from browser import BrowserEngine`.
+  - `browser/engine.py` defines `BrowserEngine`, which receives an existing Playwright `Page` and does not own its lifecycle. `navigate(url)` uses a 10-second timeout and returns `final_url`, `title`, `status_code`, and `timed_out`. `read_page()` returns visible body text.
+  - `click(selector)` clicks the first matching element and `fill(selector, text)` fills the first matching input or editable element. Both accept CSS selectors and Playwright selector syntax, including semantic selectors such as `role=button[name="Search"]` and `placeholder=Search the local demo`. Each action has a 5-second timeout and returns `True` on success or `False` on timeout. Invalid selectors and other Playwright errors are raised to the caller.
+  - Internally, `_locator(selector)` routes `placeholder=...` through Playwright's `get_by_placeholder()` method and passes CSS and role selectors to `page.locator()`.
+  - `get_links()` takes no arguments and returns a list of dictionaries, each with a link's trimmed visible `text` and absolute `url`. It skips anchors without an `href` and resolves relative hrefs against the current page URL. Playwright errors during link reads (for example, a closed page or a locator timeout) are allowed to propagate.
+- `browser.py` remains the Milestone 02 single-URL script and preserves its existing behavior. `visit_website(url)` starts Playwright, launches Chrome and creates a context/page for that one visit, then returns title, final URL, status code, and visible body text. Its `main()` asks for one URL and prints the returned dictionary. Use `main.py` for the reusable Milestone 03 session.
+- `demo.py` runs the local Milestone 04 interaction example in headless Chrome and a fresh browser context. It fills the fixture's search field with a placeholder locator, clicks its button with a semantic role locator, verifies and reads the JavaScript-generated result, then prints extracted links.
+- `tools/` defines the Milestone 05 instruction format and safe action routing.
+  - `tools/__init__.py` exposes the action models, `validate_instruction`, `ExecutionResult`, and `ToolDispatcher` as the package API.
+  - `tools/schemas.py` depends on Pydantic v2. `_ActionModel` is the shared Pydantic base configured to reject extra fields and disable type coercion. The individual models define the accepted input JSON: `NavigateAction` has `action="navigate"` and `url: str`; `ClickAction` has `action="click"` and `selector: str`; `FillAction` has `action="fill"`, `selector: str`, and `text: str`; `ReadPageAction` accepts only `action="read_page"`; `GetLinksAction` accepts only `action="get_links"`. Their `action` fields are `Literal` discriminators. `ToolAction` is an `Annotated` union selecting one model by the `action` JSON field. `validate_instruction(instruction_json: str) -> ToolAction` takes a JSON string and returns the matching action model, or raises Pydantic's `ValidationError` for malformed JSON, unknown actions, missing or wrongly typed fields, or unexpected fields.
+  - `tools/dispatcher.py` depends on Pydantic v2, Playwright, `BrowserEngine`, and the schemas above. `ExecutionResult` is the output model with `action`, `success`, `data`, `error`, and `error_type` fields. `ToolDispatcher.__init__(browser)` stores an existing `BrowserEngine` without taking ownership of its page or lifecycle. `execute_json(instruction_json: str) -> ExecutionResult` validates first, returns an `invalid_instruction` result if validation fails, and dispatches only after successful validation. `dispatch(action: ToolAction) -> ExecutionResult` explicitly checks each model and calls `navigate(url)`, `click(selector)`, `fill(selector, text)`, `read_page()`, or `get_links()` accordingly. It returns browser data on success, reports engine timeouts as `browser_timeout`, and translates Playwright `Error` exceptions into `browser_error` results; other programming errors are not hidden.
+- `tests/test_dispatcher.py` verifies all five valid instruction models, invalid JSON, unknown actions, missing/incorrect/unexpected fields, explicit routing, timeout/error results, and that invalid input never invokes a browser method. Dispatcher tests use mock browser objects and do not open a browser.
+- `tests/fixtures/interaction_demo.html` is a local-only page with a search input, button, result region, and two relative links. `tests/test_engine.py` tests CSS selectors, semantic and placeholder selectors, resulting page state, link extraction, timeouts, and invalid selectors. Every browser test uses a fresh context.
+- `BrowserEngine.__init__(page)` stores the caller-provided page; it does not start or own the browser lifecycle. `BrowserEngine._navigation_info(...)` builds the common navigation-result dictionary used for both completed and timed-out navigations.
+- `requirements.txt` declares Playwright and Pydantic v2. `sync_playwright`, `Page`, and Playwright's timeout exception are imported from Playwright; validation models and JSON parsing use Pydantic.
+- `.gitignore` excludes the virtual environment, `.env`, and Python cache files from Git.
+
+## Run on Windows PowerShell
+
+Open PowerShell in this project directory, then run:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Google Chrome must be installed locally. Playwright launches it with `channel="chrome"`; a separate Playwright Chromium download is not required.
+
+## Execution flow
+
+1. `main.py` enters the synchronous Playwright context and launches Chrome once.
+2. It creates a fresh browser context (isolating the session from the user's regular Chrome data), opens one page, and gives that page to `BrowserEngine`.
+3. For each URL entered, `BrowserEngine.navigate()` navigates the existing page and returns the structured navigation details. If it times out after 10 seconds, the engine reports `timed_out: True` and `main()` prompts for another URL.
+4. After successful navigation, `main()` calls `BrowserEngine.read_page()` to print visible body text.
+5. Entering `quit`, `exit`, or `q` ends the loop. The context and browser are closed, and Playwright is stopped. Ctrl+C also closes resources before exiting.
+
+## Run the local structured-tool demo and tests
+
+From the project directory in PowerShell:
+
+```powershell
+python -m pip install -r requirements.txt
+python demo.py
+python -m unittest discover -s tests -v
+```
+
+The demo creates an existing `BrowserEngine` and supplies it to `ToolDispatcher`, then runs hardcoded JSON examples for `navigate`, `fill`, `click`, `read_page`, and `get_links`. The local fixture is the only destination; no real LLM is connected and no external forms are submitted. For example, `{"action":"fill","selector":"#search-input","text":"query"}` is accepted, while unknown actions, missing fields, wrong types, malformed JSON, and extra fields fail validation before any browser method is called. A click/fill timeout returns `success: false` with `error_type: "browser_timeout"`; other Playwright errors return `error_type: "browser_error"`.
+
+The existing engine behavior remains intact: `click(selector)` and `fill(selector, text)` resolve a locator, wait for the requested action, and return `True` when it completes; a 5-second action timeout returns `False`. `_locator(selector)` returns a `Locator` for placeholder syntax using `get_by_placeholder()` or for other accepted selectors using `page.locator()`. `get_links()` queries `a[href]` elements, reads each visible text and href, and resolves relative hrefs against the current page URL.
+
+## Milestone 06 — Groq LLM integration and native tool calling
+
+Milestone 06 adds one model request and native tool-call conversion. It does not add a continuous agent loop, LangChain, LangGraph, or arbitrary model-generated code execution.
+
+### New files and components
+
+- `.env.example` documents the two required environment variables:
+  - `GROQ_API_KEY` is the Groq API key.
+  - `GROQ_MODEL` is the model name, for example `openai/gpt-oss-20b`.
+  Copy it to `.env` locally. `.gitignore` ignores `.env` and other `.env.*` files, while allowing `.env.example`, so placeholders can be committed without a real key.
+- `llm/__init__.py` exports the Milestone 06 public API: `LLMClient`, `LLMResponse`, `LLMConfigurationError`, `LLMRequestError`, `BROWSER_TOOL_DEFINITIONS`, `MalformedToolCallError`, and `tool_call_to_action`.
+- `llm/client.py` contains only model communication and response metadata.
+  - `LLMConfigurationError` is a `ValueError` raised when `GROQ_MODEL` or `GROQ_API_KEY` is missing.
+  - `LLMRequestError` has an `error_type` and safe message. Its categories are `authentication_failure`, `rate_limit`, `request_timeout`, `connection_failure`, and `api_failure`.
+  - `LLMResponse` is a frozen dataclass with `content`, `tool_calls`, `usage`, and `latency_ms`. `content` is the optional text response. `tool_calls` is a tuple of raw Groq tool-call objects. `usage` contains `prompt_tokens`, `completion_tokens`, and `total_tokens`. `latency_ms` is measured with `time.perf_counter()`.
+  - `LLMClient.__init__(api_key=None, model=None, timeout_seconds=30.0, groq_client=None)` loads `.env`, resolves `GROQ_API_KEY` and `GROQ_MODEL`, and creates `Groq(api_key=..., timeout=..., max_retries=0)`. `groq_client` is an optional injected client for tests. `max_retries=0` disables automatic SDK retries initially.
+  - `LLMClient.chat(system_message, user_message, tools=None)` takes two strings and an optional list of native tool schemas. It sends one system message and one user message to Groq, extracts raw tool calls from the first choice, records token usage and latency, and returns `LLMResponse`. The live demo passes `BROWSER_TOOL_DEFINITIONS` and requests `tool_choice="required"`.
+- `llm/tool_definitions.py` defines native Groq schemas and converts model output.
+  - `_native_tool(name, model, description)` takes a tool name, Pydantic action model, and description. It copies the Pydantic JSON schema, removes the `action` property because the function name supplies it, and returns one Groq `{"type":"function","function":...}` definition.
+  - `BROWSER_TOOL_DEFINITIONS` contains native definitions for `navigate`, `click`, `fill`, `read_page`, and `get_links`. These definitions reuse `NavigateAction`, `ClickAction`, `FillAction`, `ReadPageAction`, and `GetLinksAction`.
+  - `SUPPORTED_TOOL_NAMES` is the explicit set of names accepted by conversion.
+  - `MalformedToolCallError` is raised for missing fields, unsupported names, malformed JSON, mismatched action names, or arguments that fail Pydantic validation.
+  - `tool_call_to_action(tool_call)` takes either a Groq SDK tool-call object or a dictionary. It reads `function.name` and `function.arguments`, inserts the function name as the Pydantic `action`, and calls `validate_instruction(...)`. It returns one existing `ToolAction` object. No Python code is executed.
+- `live_llm_demo.py` is the separate optional live API demonstration. It imports `LLMClient`, uses the local fixture, and makes at most one model request.
+  - `ALLOWED_FILL` is the exact permitted `FillAction`: `selector="#search-input"` and `text="Milestone 06"`.
+  - `run_llm_fill(llm_client, dispatcher)` takes a communication client and existing `ToolDispatcher`. It asks the model for exactly one fill tool call, converts it, rejects any action that does not equal `ALLOWED_FILL`, and then calls `dispatcher.dispatch(action)`. It returns `(LLMResponse, ExecutionResult)`.
+  - `main()` creates `LLMClient`, opens the local fixture in headless Chrome, calls `run_llm_fill`, prints usage and latency, and verifies `#search-input` contains `Milestone 06` with Playwright's `expect`.
+- `tests/test_llm.py` uses mocked Groq responses and a mock Groq client. It verifies system/user messages, native tool schemas, usage/latency extraction, retry disabling, authentication/rate-limit/timeout categories, Pydantic conversion, malformed calls, allowlist rejection, dispatcher routing, and an actual local-page state check. The browser-state test uses a mocked model response, not a live API call.
+
+### How a model response becomes a browser operation
+
+1. `LLMClient.chat(...)` sends the system prompt, user prompt, and `BROWSER_TOOL_DEFINITIONS` to Groq.
+2. Groq returns a native function tool call. `LLMClient` extracts the raw call and records usage and latency in `LLMResponse`.
+3. `tool_call_to_action(...)` reads the function name and JSON arguments, inserts the name as `action`, and validates the complete JSON with the existing Pydantic `validate_instruction(...)`.
+4. `run_llm_fill(...)` compares the resulting `FillAction` with the exact `ALLOWED_FILL`. Any other selector, text, action, or extra tool call is rejected before dispatch.
+5. The permitted action is sent to `ToolDispatcher.dispatch(...)`, which routes it through the existing `BrowserEngine.fill(...)`.
+6. The live demo verifies the browser state by checking the input's value. It never calls `eval`, `exec`, or any arbitrary model-generated code.
+
+### Run the optional live demonstration
+
+Copy `.env.example` to `.env`, set a real key and model, then run:
+
+```powershell
+python live_llm_demo.py
+```
+
+This command makes one real Groq API request. The offline unit suite does not make any real API calls.
+
+### Run all offline tests
+
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+The tests use mocked LLM responses and existing local fixtures. They do not require a Groq key or external website access.
+
+## Milestone 07 — Autonomous agent loop
+
+`agent/state.py` defines `AgentState`, a Pydantic model for the goal,
+observations, action history, errors, conversation history, task status,
+API call count, token usage, and API latency. `agent/controller.py` defines
+`AgentController`, which runs a bounded observe-decide-validate-execute loop.
+
+The execution flow is:
+
+1. Observe the local page by reading visible text and links. Page text is
+   labeled as untrusted data in the conversation.
+2. Send the goal and observations to Groq with the existing native browser
+   tools. The client sends the complete conversation, including assistant
+   tool calls and tool result messages.
+3. Convert each model tool call to an existing Pydantic action and verify it
+   against the local-page allowlist.
+4. Execute tool calls sequentially through `ToolDispatcher`.
+5. Add each structured result to conversation history with the exact
+   `tool_call_id`. Invalid calls, denied operations, and browser failures
+   become structured tool feedback for the next model request.
+6. Observe the browser again and independently verify completion from page
+   state. A model's `TASK_COMPLETE` text alone cannot complete the task.
+
+The controller defaults to 10 iterations and also supports configurable
+`max_api_calls`, `max_tokens`, `deadline_seconds`, and `max_retries`.
+Repeated identical failing actions stop the loop. Only the controlled local
+fixture URL, permitted selectors, and read/link operations are accepted.
+
+Run the offline agent tests:
+
+```powershell
+python -m unittest tests.test_agent -v
+```
+
+The optional live demonstration uses the environment configuration and makes
+real Groq calls:
+
+```powershell
+python agent_live_demo.py
+```

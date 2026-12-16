@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Local Browser Interaction Demo</title>
+  </head>
+  <body>
+    <main>
+      <h1>Local search demo</h1>
+      <label for="search-input">Search</label>
+      <input id="search-input" placeholder="Search the local demo">
+      <button id="search-button" type="button">Search</button>
+      <p id="result" role="status" aria-live="polite"></p>
+      <nav aria-label="Demo links">
+        <a href="guide.html">Guide</a>
+        <a href="about.html">About this demo</a>
+      </nav>
+    </main>
+    <script>
+      document.querySelector("#search-button").addEventListener("click", () => {
+        const query = document.querySelector("#search-input").value.trim();
+        document.querySelector("#result").textContent = `Results for: ${query}`;
+      });
+    </script>
+  </body>
+</html>
