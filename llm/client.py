@@ -94,6 +94,10 @@ class LLMClient:
             max_retries=0,
         )
 
+    def close(self) -> None:
+        """Release this client's HTTP transport when a request-owned run finishes."""
+        self._client.close()
+
     def chat(
         self,
         system_message: str | None = None,

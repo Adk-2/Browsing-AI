@@ -1,0 +1,25 @@
+SCENARIO: recovery
+browser_agent iteration=1 requested_tool=fill requested_arguments={"selector": "#query", "text": "[REDACTED]"} selector=#query permitted_targets=["#search-input", "placeholder=Search the local demo"]
+browser_agent iteration=1 permission_denied reason=The requested selector is not in the permitted fill selector allowlist.
+browser_agent iteration=1 corrective_feedback=The fill action was denied because its selector does not exactly match the allowlist. Retry using one of these exact permitted selectors for fill: '#search-input', 'placeholder=Search the local demo'. Do not invent or alter selectors.
+browser_agent iteration=2 requested_tool=fill requested_arguments={"selector": "placeholder=Search the local demo", "text": "[REDACTED]"} selector=placeholder=Search the local demo permitted_targets=["#search-input", "placeholder=Search the local demo"]
+browser_agent iteration=2 executed_tool=fill success=True error_type=None
+browser_agent iteration=3 requested_tool=click requested_arguments={"selector": "role=button[name=\"Search\"]"} selector=role=button[name="Search"] permitted_targets=["#search-button", "role=button[name=\"Search\"]"]
+browser_agent iteration=3 executed_tool=click success=True error_type=None
+{"status": "completed", "api_calls": 3, "errors": [{"error_type": "permission_denied", "message": "The requested selector is not in the permitted fill selector allowlist."}], "executed_actions": 2, "input_value": "Milestone 07", "result": "Results for: Milestone 07"}
+SCENARIO: repeated_denial
+browser_agent iteration=1 requested_tool=click requested_arguments={"selector": "#query"} selector=#query permitted_targets=["#search-button", "role=button[name=\"Search\"]"]
+browser_agent iteration=1 permission_denied reason=The requested selector is not in the permitted click selector allowlist.
+browser_agent iteration=1 corrective_feedback=The click action was denied because its selector does not exactly match the allowlist. Retry using one of these exact permitted selectors for click: '#search-button', 'role=button[name="Search"]'. Do not invent or alter selectors.
+browser_agent iteration=2 requested_tool=click requested_arguments={"selector": "#query"} selector=#query permitted_targets=["#search-button", "role=button[name=\"Search\"]"]
+browser_agent iteration=2 permission_denied reason=The requested selector is not in the permitted click selector allowlist.
+browser_agent iteration=2 corrective_feedback=The click action was denied because its selector does not exactly match the allowlist. Retry using one of these exact permitted selectors for click: '#search-button', 'role=button[name="Search"]'. Do not invent or alter selectors.
+browser_agent iteration=3 requested_tool=click requested_arguments={"selector": "#query"} selector=#query permitted_targets=["#search-button", "role=button[name=\"Search\"]"]
+browser_agent iteration=3 permission_denied reason=The requested selector is not in the permitted click selector allowlist.
+browser_agent iteration=3 corrective_feedback=<none; decision retry budget exhausted>
+{"status": "failed", "api_calls": 3, "errors": [{"error_type": "permission_denied", "message": "The requested selector is not in the permitted click selector allowlist."}, {"error_type": "permission_denied", "message": "The requested selector is not in the permitted click selector allowlist."}, {"error_type": "permission_denied", "message": "The requested selector is not in the permitted click selector allowlist."}], "executed_actions": 0, "input_value": "", "result": ""}
+SCENARIO: disabled_action
+browser_agent iteration=1 requested_tool=fill requested_arguments={"selector": "#search-input", "text": "[REDACTED]"} selector=#search-input permitted_targets=[]
+browser_agent iteration=1 permission_denied reason=Action 'fill' is not enabled by policy.
+browser_agent iteration=1 corrective_feedback=The fill action is not permitted. Use only these enabled actions: get_links, read_page.
+{"status": "max_iterations", "api_calls": 1, "errors": [{"error_type": "permission_denied", "message": "Action 'fill' is not enabled by policy."}], "executed_actions": 0, "input_value": "", "result": ""}

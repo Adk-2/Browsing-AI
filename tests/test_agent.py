@@ -1,6 +1,8 @@
 """Offline tests for the autonomous agent loop."""
 
 import unittest
+import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -69,6 +71,13 @@ class AgentControllerTests(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.browser.close()
         cls.playwright.stop()
+
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        environment = patch.dict(os.environ, {"AGENT_DB_PATH": str(Path(temporary.name) / "agent.db")})
+        environment.start()
+        self.addCleanup(environment.stop)
 
     def test_successful_multi_step_search(self) -> None:
         context = self.browser.new_context()
@@ -151,6 +160,7 @@ class AgentControllerTests(unittest.TestCase):
             )
         )
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -187,6 +197,7 @@ class AgentControllerTests(unittest.TestCase):
             )
         )
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -217,6 +228,7 @@ class AgentControllerTests(unittest.TestCase):
             )
         )
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -241,6 +253,7 @@ class AgentControllerTests(unittest.TestCase):
         llm_client = Mock()
         llm_client.chat.return_value = _response(content="No tool call yet.")
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -260,6 +273,7 @@ class AgentControllerTests(unittest.TestCase):
         llm_client = Mock()
         llm_client.chat.return_value = _response(content="TASK_COMPLETE")
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -282,6 +296,7 @@ class AgentControllerTests(unittest.TestCase):
         llm_client = Mock()
         llm_client.chat.return_value = _response(content="TASK_COMPLETE")
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -301,6 +316,7 @@ class AgentControllerTests(unittest.TestCase):
         llm_client = Mock()
         llm_client.chat.return_value = _response(content="I need another step.")
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -338,6 +354,7 @@ class AgentControllerTests(unittest.TestCase):
             )
         )
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -370,6 +387,7 @@ class AgentControllerTests(unittest.TestCase):
             _response(content="No tool call yet."),
         ]
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -399,6 +417,7 @@ class AgentControllerTests(unittest.TestCase):
                     retryable=False,
                 )
                 dispatcher = Mock()
+                dispatcher.describe_interactive_elements.return_value = []
                 dispatcher.dispatch.side_effect = [
                     _success("read_page", "Local page"),
                     _success("get_links", []),
@@ -424,6 +443,7 @@ class AgentControllerTests(unittest.TestCase):
             retry_after_seconds=0,
         )
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -453,6 +473,7 @@ class AgentControllerTests(unittest.TestCase):
             _response(content="No tool call yet."),
         ]
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -482,6 +503,7 @@ class AgentControllerTests(unittest.TestCase):
             )
         )
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         dispatcher.dispatch.side_effect = [
             _success("read_page", "Local page"),
             _success("get_links", []),
@@ -503,6 +525,7 @@ class AgentControllerTests(unittest.TestCase):
     def test_zero_deadline_stops_before_browser_observation(self) -> None:
         llm_client = Mock()
         dispatcher = Mock()
+        dispatcher.describe_interactive_elements.return_value = []
         controller = AgentController(
             llm_client,
             dispatcher,

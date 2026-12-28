@@ -155,3 +155,28 @@ real Groq calls:
 ```powershell
 python agent_live_demo.py
 ```
+
+## Milestone 08 — Persistent SQLite memory
+
+Agent runs now persist sanitized task and action history to agent.db. Configure AGENT_DB_PATH or inject a MemoryRepository. See [memory/README.md](memory/README.md) for every new file, schema, queries, transaction boundaries, privacy choices, failure behavior, offline demo, and actual test results.
+
+## Milestone 09 — Asynchronous browser research
+
+`browser/async_reader.py` adds an independent asyncio/async Playwright batch reader
+with an explicit exact-URL policy, configurable concurrency (default three),
+ordered structured results, timeouts and cancellation-safe resource cleanup.
+Run `python async_research_demo.py` for a measured sequential/concurrent comparison
+using only delayed local HTTP fixtures. See [the complete async reader guide](browser/ASYNC_READER.md)
+for every file, function, coroutine, await, semaphore and lifecycle, and
+[the validation report](diagnostics/milestone-09-report.md) for actual results.
+
+## Milestone 10 — Local FastAPI backend
+
+Run `python -m api` to start the backend on `127.0.0.1:8000`, using scripted offline
+model responses by default. It provides health, task execution, paginated task
+history, task details and action history through five endpoints. One autonomous
+task runs at a time per process, with all synchronous Playwright work kept in one
+request worker thread. Run `python api_demo.py` for a temporary local HTTP demo.
+See [the API guide](api/README.md) for every file, route, schema, dependency and
+request lifecycle, and [the Milestone 10 report](diagnostics/milestone-10-report.md)
+for actual validation and remaining limitations.

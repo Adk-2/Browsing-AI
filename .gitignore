@@ -4,3 +4,20 @@
 !.env.example
 __pycache__/
 *.py[cod]
+
+# Generated SQLite memory and journal files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Generated test caches and browser diagnostics
+.pytest_cache/
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+traces/
+/Project_understanding

@@ -22,6 +22,7 @@ class AgentState(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    task_id: str | None = None
     goal: str
     observations: list[str] = Field(default_factory=list)
     action_history: list[dict[str, Any]] = Field(default_factory=list)

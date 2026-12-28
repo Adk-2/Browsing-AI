@@ -12,9 +12,11 @@ ACTION_TIMEOUT_MS = 5_000
 class BrowserEngine:
     """Interact with pages using an existing Playwright page."""
 
+    # Receives and stores a Playwright page
     def __init__(self, page: Page) -> None:
         self.page = page
 
+    # Opens a URL and returns navigation information.
     def navigate(self, url: str) -> dict[str, str | int | bool | None]:
         """Navigate to a URL and report the resulting page details."""
         try:
@@ -27,10 +29,12 @@ class BrowserEngine:
             timed_out=False,
         )
 
+    # Extracts visible body text.
     def read_page(self) -> str:
         """Return the visible text from the current page body."""
         return self.page.locator("body").inner_text()
 
+    # Clicks a webpage element.
     def click(self, selector: str) -> bool:
         """Click the first element matched by a CSS or Playwright selector.
 
@@ -49,6 +53,7 @@ class BrowserEngine:
             return False
         return True
 
+    # Fills a webpage element (like the text box of a form and so on)
     def fill(self, selector: str, text: str) -> bool:
         """Fill the first element matched by a CSS or Playwright selector.
 
@@ -69,12 +74,14 @@ class BrowserEngine:
             return False
         return True
 
+    # Converts a selector into a Playwright locator. (like a CSS selector or a placeholder selector)
     def _locator(self, selector: str) -> Locator:
         """Resolve placeholder selectors through Playwright's dedicated API."""
         if selector.startswith("placeholder="):
             return self.page.get_by_placeholder(selector[len("placeholder=") :])
         return self.page.locator(selector)
 
+    # Extracts links and resolves their URLs.
     def get_links(self) -> list[dict[str, str]]:
         """Return visible link text and absolute URLs for anchors with an href.
 
@@ -93,6 +100,7 @@ class BrowserEngine:
                 )
         return links
 
+    # Discovers visible, enabled interactive controls.
     def describe_interactive_elements(self) -> list[dict[str, object]]:
         """Describe visible interactive controls and selectors usable for them."""
         controls = self.page.locator(
@@ -152,7 +160,7 @@ class BrowserEngine:
         for candidate in candidates:
             if candidate in selectors:
                 continue
-            if self.page.locator(candidate).count() == 1:
+            if self._locator(candidate).count() == 1:
                 selectors.append(candidate)
         return selectors
 

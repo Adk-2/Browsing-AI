@@ -6,7 +6,6 @@ import re
 from pathlib import Path
 from time import monotonic, sleep
 from typing import Any, Callable
-from urllib.parse import urlsplit, urlunsplit
 
 from llm import (
     BROWSER_TOOL_DEFINITIONS,
@@ -24,7 +23,10 @@ from tools import (
     ToolDispatcher,
 )
 
+from memory import MemoryRepository, MemoryDatabaseError
+
 from .state import AgentState
+from .progress import ProgressNotice, ProgressObserver, notify
 
 
 TEST_PAGE = (
@@ -95,6 +97,8 @@ class AgentController:
         allowed_url: str = DEFAULT_ALLOWED_URL,
         permitted_operations: dict[str, set[str] | None] | None = None,
         completion_checker: CompletionChecker | None = None,
+        memory_repository: MemoryRepository | None = None,
+        observer: ProgressObserver | None = None,
     ) -> None:
         if max_iterations < 1:
             raise ValueError("max_iterations must be at least 1.")
@@ -109,6 +113,8 @@ class AgentController:
         if max_decision_retries < 0:
             raise ValueError("max_decision_retries cannot be negative.")
 
+        self.memory_repository = memory_repository
+        self.observer = observer
         self.llm_client = llm_client
         self.dispatcher = dispatcher
         self.max_iterations = max_iterations
@@ -131,6 +137,34 @@ class AgentController:
     def run(self, goal: str) -> AgentState:
         """Run one goal until completion or a configured safety limit."""
         state = AgentState(goal=goal)
+        repository = self.memory_repository
+        if repository is None:
+            repository = MemoryRepository()
+        self._memory = repository
+        state.task_id = repository.create_task(goal)
+        self._progress("task_created", state)
+        try:
+            self._run(state)
+        except BaseException:
+            state.task_status = "failed"
+            try:
+                repository.finish_task(state.task_id, state)
+                self._progress("task_finished", state)
+            except MemoryDatabaseError:
+                LOGGER.error("Unable to finalize task memory after execution failure.")
+            raise
+        repository.finish_task(state.task_id, state)
+        self._progress("task_finished", state)
+        return state
+
+    def _progress(self, kind, state, *, tool_name=None, success=None):
+        notify(self.observer, ProgressNotice(
+            kind=kind, task_id=state.task_id, iteration=state.iteration_count,
+            tool_name=tool_name, success=success, task_status=state.task_status,
+        ))
+
+    def _run(self, state: AgentState) -> AgentState:
+        goal = state.goal
         state.conversation_history = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"Goal: {goal}"},
@@ -239,6 +273,8 @@ class AgentController:
             }
         )
 
+        self._progress("observation_ready", state)
+
     def _call_llm(self, state: AgentState) -> LLMResponse | None:
         """Call the model with retries, budgets, and deadline checks."""
         retries_used = 0
@@ -251,6 +287,7 @@ class AgentController:
                 return None
 
             state.api_calls += 1
+            self._progress("model_request", state)
             try:
                 response = self.llm_client.chat(
                     messages=state.conversation_history,
@@ -295,7 +332,41 @@ class AgentController:
                 return None
             return response
 
-    def _execute_tool_call(
+    def _execute_tool_call(self, state: AgentState, tool_call: Any) -> bool:
+        # Commit the attempt before any browser operation; a write failure stops it.
+        try:
+            name = self._tool_call_field(tool_call, "name")
+            arguments = self._tool_call_field(tool_call, "arguments")
+            arguments = json.loads(arguments) if isinstance(arguments, str) else arguments
+        except (KeyError, AttributeError, TypeError, ValueError):
+            name, arguments = "unsupported", None
+        action_id = self._memory.begin_action(
+            state.task_id, state.iteration_count, name,
+            self._sanitize_log_arguments(arguments),
+        )
+        errors_before = len(state.errors)
+        try:
+            stop = self._execute_tool_call_impl(state, tool_call)
+        except BaseException:
+            try:
+                self._memory.finish_action(action_id, "interrupted", "interrupted")
+            except MemoryDatabaseError:
+                LOGGER.error("Unable to finalize interrupted action memory.")
+            raise
+        error = (state.errors[-1]["error_type"]
+                 if len(state.errors) > errors_before else None)
+        status = ("denied" if error == "permission_denied" else
+                  "invalid" if error in {"invalid_tool_call", "missing_tool_call_id"} else
+                  "failed" if error else "succeeded")
+        self._memory.finish_action(action_id, status, error)
+        self._progress(
+            "action_finished", state,
+            tool_name=name if name in {"navigate", "fill", "click", "read_page", "get_links"}
+            else "unsupported", success=status == "succeeded",
+        )
+        return stop
+
+    def _execute_tool_call_impl(
         self,
         state: AgentState,
         tool_call: Any,
@@ -328,6 +399,11 @@ class AgentController:
 
         if not self._is_permitted(action):
             error = self._permission_rejection_reason(action)
+            LOGGER.info(
+                "browser_agent iteration=%d permission_denied reason=%s",
+                state.iteration_count,
+                self._sanitize_log_value(error),
+            )
             self._record_error(state, "permission_denied", error)
             self._append_tool_result(
                 state,
@@ -340,17 +416,25 @@ class AgentController:
             )
             if self._decision_retry_exhausted(state):
                 state.task_status = "failed"
+                LOGGER.info(
+                    "browser_agent iteration=%d corrective_feedback=<none; decision retry budget exhausted>",
+                    state.iteration_count,
+                )
                 return True
             feedback = self._permission_feedback(action)
             self._append_corrective_feedback(state, feedback)
             LOGGER.info(
                 "browser_agent iteration=%d corrective_feedback=%s",
                 state.iteration_count,
-                feedback,
+                self._sanitize_log_value(feedback, limit=None),
             )
             return False
 
         result = self.dispatcher.dispatch(action)
+        LOGGER.info(
+            "browser_agent iteration=%d executed_tool=%s success=%s error_type=%s",
+            state.iteration_count, action.action, result.success, result.error_type,
+        )
         state.action_history.append(
             {
                 "tool_call_id": tool_call_id,
@@ -458,7 +542,7 @@ class AgentController:
         if hasattr(action, "selector"):
             allowed = self.permitted_operations[action.action]
             return (
-                f"Selector {action.selector!r} is not in the permitted "
+                "The requested selector is not in the permitted "
                 f"{action.action} selector allowlist."
                 if allowed is not None
                 else "The requested browser operation is not permitted."
@@ -508,7 +592,11 @@ class AgentController:
             if isinstance(safe_arguments, dict)
             else None
         )
-        target_operation = name if isinstance(name, str) else "<unavailable>"
+        target_operation = (
+            name if isinstance(name, str) and name in {
+                "fill", "click", "navigate", "read_page", "get_links"
+            } else "<unsupported>"
+        )
         LOGGER.info(
             "browser_agent iteration=%d requested_tool=%s requested_arguments=%s "
             "selector=%s permitted_targets=%s",
@@ -524,7 +612,7 @@ class AgentController:
 
     def _sanitize_log_arguments(self, arguments: Any) -> Any:
         if not isinstance(arguments, dict):
-            return self._sanitize_log_value(arguments)
+            return "<unavailable>"
         sanitized: dict[str, Any] = {}
         for key, value in arguments.items():
             field = str(key)
@@ -535,15 +623,27 @@ class AgentController:
             ):
                 sanitized[field] = "[REDACTED]"
             elif normalized == "url" and isinstance(value, str):
-                parts = urlsplit(value)
-                sanitized[field] = urlunsplit(
-                    (parts.scheme, parts.hostname or "", parts.path, "", "")
+                # Arbitrary paths, userinfo and query strings may contain secrets.
+                sanitized[field] = (
+                    "<controlled fixture>" if value in
+                    (self.permitted_operations.get("navigate") or set())
+                    else "[REDACTED URL]"
+                )
+            elif normalized == "selector" and isinstance(value, str):
+                allowed = set().union(*(
+                    values or set() for operation, values in
+                    self.permitted_operations.items() if operation in {"fill", "click"}
+                ))
+                sanitized[field] = (
+                    self._sanitize_log_value(value)
+                    if value in allowed or re.fullmatch(r"#[a-zA-Z][\w-]{0,80}", value)
+                    else "[REDACTED selector]"
                 )
             else:
-                sanitized[field] = self._sanitize_log_value(value)
+                sanitized[field] = "[REDACTED]"
         return sanitized
 
-    def _sanitize_log_value(self, value: Any) -> Any:
+    def _sanitize_log_value(self, value: Any, *, limit: int | None = 200) -> Any:
         if not isinstance(value, str):
             return value
         sanitized = re.sub(
@@ -552,7 +652,7 @@ class AgentController:
             value,
         )
         sanitized = re.sub(r"(?i)gsk_[a-z0-9_-]+", "[REDACTED]", sanitized)
-        return sanitized[:200]
+        return sanitized[:limit]
 
     def _permitted_log_targets(self, operation: str) -> list[str]:
         allowed = self.permitted_operations.get(operation)
@@ -566,7 +666,10 @@ class AgentController:
         return []
 
     def _completion_verified(self, state: AgentState) -> bool:
-        return self.completion_checker(state)
+        verified = self.completion_checker(state)
+        if verified:
+            self._progress("completion_verified", state, success=True)
+        return verified
 
     def _limit_status(self, state: AgentState) -> str | None:
         if self._deadline_reached():
