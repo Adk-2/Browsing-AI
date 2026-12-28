@@ -158,6 +158,8 @@ class AgentController:
         return state
 
     def _progress(self, kind, state, *, tool_name=None, success=None):
+        if self.observer is None:
+            return
         notify(self.observer, ProgressNotice(
             kind=kind, task_id=state.task_id, iteration=state.iteration_count,
             tool_name=tool_name, success=success, task_status=state.task_status,

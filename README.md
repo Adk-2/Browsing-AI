@@ -180,3 +180,14 @@ request worker thread. Run `python api_demo.py` for a temporary local HTTP demo.
 See [the API guide](api/README.md) for every file, route, schema, dependency and
 request lifecycle, and [the Milestone 10 report](diagnostics/milestone-10-report.md)
 for actual validation and remaining limitations.
+
+## Milestone 11 — Background jobs and real-time progress
+
+`POST /jobs` returns 202 and enqueues a bounded, in-memory request for one dedicated
+worker. Job status, queued-only cancellation and SSE progress are available under
+`/jobs/{job_id}`. Existing task routes and SQLite history remain available. Jobs
+are ephemeral and never resume automatically after restart. Run `python jobs_demo.py`
+for actual local HTTP streaming, heartbeat, disconnect and reconnect checks without
+live model calls. See [the background job guide](api/JOBS.md) for every new file,
+thread, queue, generator, state transition and request lifecycle, and
+[the Milestone 11 report](diagnostics/milestone-11-report.md) for measured validation.

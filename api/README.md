@@ -1,5 +1,9 @@
 # Milestone 10: local FastAPI backend
 
+Milestone 11 adds background jobs while preserving these routes. See
+[background jobs and SSE](JOBS.md) for queue/worker configuration, new endpoints,
+progress replay, lifecycle, cancellation and the local streaming demonstration.
+
 The backend exposes local search execution and sanitized SQLite task history.
 It calls the existing `AgentController`, `ToolDispatcher`, `BrowserEngine` and
 `MemoryRepository`. The synchronous controller, permission allowlist, completion

@@ -231,7 +231,7 @@ class JobManager:
             task_id = None
             try:
                 result = self.service.execute(
-                    query, observer=lambda notice: self._observe(job.job_id, notice),
+                    query, observer=lambda notice, job_id=job.job_id: self._observe(job_id, notice),
                 )
                 task_id = str(UUID(str(result.task_id)))
             except ServiceError as error:
@@ -241,7 +241,8 @@ class JobManager:
                         task_id = str(UUID(str(error.task_id)))
                     except ValueError:
                         pass
-            except Exception:
+            except BaseException:
+                # A request-owned client must not terminate this long-lived worker.
                 error_code = "internal_error"
             finally:
                 query = None
@@ -287,6 +288,7 @@ class JobManager:
     def _unsubscribe(self, job, token):
         if job.subscribers.pop(token, None) is not None:
             self._stream_count -= 1
+            self.changed.notify_all()
 
     def unsubscribe(self, subscription):
         with self.changed:
