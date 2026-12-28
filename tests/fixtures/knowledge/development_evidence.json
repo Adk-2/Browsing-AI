@@ -1,0 +1,252 @@
+[
+  {
+    "id": "q01",
+    "required_evidence": [
+      {
+        "source_id": "power",
+        "text": "Battery backup provides forty minutes of operation when mains electricity fails."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q02",
+    "required_evidence": [
+      {
+        "source_id": "radio",
+        "text": "The Harbor field station performs its radio check at 08:30 each morning."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q03",
+    "required_evidence": [
+      {
+        "source_id": "radio",
+        "text": "Emergency radio traffic uses channel 7."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q04",
+    "required_evidence": [
+      {
+        "source_id": "water",
+        "text": "The rainwater cistern beneath the roof stores 2400 liters."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q05",
+    "required_evidence": [
+      {
+        "source_id": "fire",
+        "text": "The evacuation assembly point is the east meadow outside the Harbor station fence."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q06",
+    "required_evidence": [
+      {
+        "source_id": "air",
+        "text": "The station air sensor records CO2 readings every five minutes."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q07",
+    "required_evidence": [
+      {
+        "source_id": "archive",
+        "text": "The archive retention period for routine observation logs is thirty days."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q08",
+    "required_evidence": [
+      {
+        "source_id": "supplies",
+        "text": "Food deliveries arrive on Thursday."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q09",
+    "required_evidence": [
+      {
+        "source_id": "bikes",
+        "text": "Inspect bicycle brakes before every ride from the station."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q10",
+    "required_evidence": [
+      {
+        "source_id": "garden",
+        "text": "Water the seedlings at dawn so leaves can dry during the day."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q11",
+    "required_evidence": [
+      {
+        "source_id": "weather",
+        "text": "Weather shelter instruments are checked at noon."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q12",
+    "required_evidence": [
+      {
+        "source_id": "power",
+        "text": "Battery backup provides forty minutes of operation when mains electricity fails."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q13",
+    "required_evidence": [
+      {
+        "source_id": "fire",
+        "text": "The evacuation assembly point is the east meadow outside the Harbor station fence."
+      },
+      {
+        "source_id": "fire",
+        "text": "When a smoke alarm sounds, leave equipment behind and follow the marked exit arrows."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q14",
+    "required_evidence": [
+      {
+        "source_id": "air",
+        "text": "Operators calibrate the sensor monthly using the reference canister."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q15",
+    "required_evidence": [
+      {
+        "source_id": "supplies",
+        "text": "Food deliveries arrive on Thursday."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q16",
+    "required_evidence": [
+      {
+        "source_id": "water",
+        "text": "The rainwater cistern beneath the roof stores 2400 liters."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q17",
+    "required_evidence": [
+      {
+        "source_id": "network",
+        "text": "The telemetry gateway uploads measurement bundles every fifteen minutes."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q18",
+    "required_evidence": [
+      {
+        "source_id": "radio",
+        "text": "The Harbor field station performs its radio check at 08:30 each morning."
+      },
+      {
+        "source_id": "power",
+        "text": "Battery backup provides forty minutes of operation when mains electricity fails."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q19",
+    "required_evidence": [
+      {
+        "source_id": "water",
+        "text": "The station water guide instructs residents to boil drinking water for one minute."
+      },
+      {
+        "source_id": "water-notice",
+        "text": "The temporary water notice instructs residents to boil drinking water for three minutes during maintenance."
+      }
+    ],
+    "conflict": true
+  },
+  {
+    "id": "q20",
+    "required_evidence": [
+      {
+        "source_id": "fire",
+        "text": "The evacuation assembly point is the east meadow outside the Harbor station fence."
+      },
+      {
+        "source_id": "supplies",
+        "text": "Food deliveries arrive on Thursday."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q21",
+    "required_evidence": [
+      {
+        "source_id": "archive",
+        "text": "The archive retention period for routine observation logs is thirty days."
+      },
+      {
+        "source_id": "network",
+        "text": "The telemetry gateway uploads measurement bundles every fifteen minutes."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "q22",
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "q23",
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "q24",
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "q25",
+    "required_evidence": [],
+    "conflict": false
+  }
+]

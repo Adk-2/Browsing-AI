@@ -1,0 +1,2 @@
+# Optional experiment only. Installing this does not authorize any model download.
+sentence-transformers>=3,<6

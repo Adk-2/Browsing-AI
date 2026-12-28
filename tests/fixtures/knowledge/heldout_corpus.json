@@ -1,0 +1,57 @@
+[
+  {
+    "source_id": "printer",
+    "title": "Workshop printer log",
+    "text": "The workshop printer uses recycled PLA filament. Clean the printer nozzle after every two prints. The printer queue is cleared at 18:45. These fictional operating notes do not identify a printer supplier or provide a warranty."
+  },
+  {
+    "source_id": "printer-notice",
+    "title": "Temporary printer cleaning notice",
+    "text": "The temporary printer notice requires nozzle cleaning after every print. The workshop printer log says after every two prints. These instructions conflict; these synthetic documents do not determine which rule has authority."
+  },
+  {
+    "source_id": "freezer",
+    "title": "Specimen chamber record",
+    "text": "The specimen chamber temperature is minus eighteen degrees Celsius. Its alarm threshold is minus twelve degrees Celsius. Operators record chamber readings every ten minutes. The chamber serial number is not documented."
+  },
+  {
+    "source_id": "rover",
+    "title": "Survey rover operations",
+    "text": "The survey rover assembly point is the west ramp. Before each survey inspect the rover tires. The rover carries marked equipment containers. Survey leaders record trail conditions in the mission book. Operators check the antenna latch and secure the cargo lid. Teams use the marked path around the workshop. Cleaning brushes belong in the equipment bay. The path crosses a wooden bridge beside the fence. Inspectors note any loose boards and report them to the site coordinator. Visitors wait outside the survey zone while the vehicle moves. The coordinator records the number of participants and checks that nobody remains behind the barrier. Reflective markers identify the return route through the courtyard. The survey rover returns at 17:00. The route length is six kilometers."
+  },
+  {
+    "source_id": "tickets",
+    "title": "Repair archive policy",
+    "text": "Repair tickets are retained for ninety days. Audit records are retained for 730 days. The repair archive stores dates and equipment identifiers. These retention rules do not specify staff salaries or personal addresses."
+  },
+  {
+    "source_id": "telescope",
+    "title": "Telescope enclosure sheet",
+    "text": "The telescope cover diameter is 320 millimeters. Inspect the telescope mirror on Tuesday. Close the telescope cover during rain. The telescope is fictional and its price is not documented."
+  },
+  {
+    "source_id": "ferry",
+    "title": "Island ferry timetable",
+    "text": "The island ferry departs at 09:10 from berth 4. The ferry crossing takes twenty two minutes. A ferry parcel may weigh at most three kilograms. Passengers retain their paper tickets until arrival."
+  },
+  {
+    "source_id": "server",
+    "title": "Local recorder maintenance",
+    "text": "The recorder creates snapshots every six hours. Recorder snapshot retention is fourteen days. The recorder service listens on port 7443. This fictional recorder document contains no access credentials."
+  },
+  {
+    "source_id": "badge",
+    "title": "Visitor badge procedure",
+    "text": "Visitor badges expire at sunset. Report a lost visitor badge to the gate warden. Visitors return the badge before leaving the site. A numbered register tracks badge returns."
+  },
+  {
+    "source_id": "ceramics",
+    "title": "Unrelated pottery class",
+    "text": "The pottery class meets at eleven on Sunday. Visitors paint clay tiles at wooden tables. Glazes dry on a shelf beside the entrance. This recreational notice does not describe ferry operations or scientific equipment."
+  },
+  {
+    "source_id": "novel",
+    "title": "Unrelated fictional novel review",
+    "text": "A fictional captain carries a brass telescope through an imaginary city. The story contains a mechanical rover and a printer that draws maps. These literary descriptions provide no operating specifications."
+  }
+]

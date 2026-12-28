@@ -1,0 +1,11 @@
+{
+  "label_author": "assistant-authored, independently specified from ranking code; not externally human-validated",
+  "purpose": "Held-out inputs and evidence frozen before algorithm changes; visible to author, not a blind human evaluation. Never used for development sweeps.",
+  "files": {
+    "corpus.json": "7732fc09a915c7f5b569bcf59f9dd116f9f48859b767a3aae9b737a976720d25",
+    "questions.json": "1f8b9222bc038ae87e556da8978bc8bc00e905a3f5652f803e9690e259da00f3",
+    "development_evidence.json": "8002bf1c8cad2096f07608b8892ee22a7f743a21b93d45d097ed0426c2cc4c57",
+    "heldout_corpus.json": "b7eaae9b07120b4590472d3f5b880d82e6bc549726f34c7d4b8e746ef80b3a34",
+    "heldout_questions.json": "60c6bc6ddfbf6efdc56b593b621ee78cf37bde8441b717f45c9aae58a6c4137d"
+  }
+}

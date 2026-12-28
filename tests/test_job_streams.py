@@ -140,7 +140,10 @@ class JobStreamTests(unittest.IsolatedAsyncioTestCase):
         for iteration in range(4):
             self.manager._observe(self.job.job_id, ProgressNotice(kind="model_request", iteration=iteration))
         await anext(generator)  # Already copied event 3 may finish before detecting the gap.
-        frame = await anext(generator)
+        async with asyncio.timeout(2):
+            frame = await anext(generator)
+            while frame.startswith("event: heartbeat\n"):
+                frame = await anext(generator)
         self.assertTrue(frame.startswith("event: history_expired\n"))
         self.assertNotIn("id: ", frame)
         with self.assertRaises(StopAsyncIteration):

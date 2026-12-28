@@ -1,0 +1,334 @@
+[
+  {
+    "id": "h01",
+    "category": "exact",
+    "question": "What filament does the workshop printer use?",
+    "relevant_sources": [
+      "printer"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "printer",
+        "text": "The workshop printer uses recycled PLA filament."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h02",
+    "category": "exact",
+    "question": "When is the printer queue cleared?",
+    "relevant_sources": [
+      "printer"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "printer",
+        "text": "The printer queue is cleared at 18:45."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h03",
+    "category": "exact",
+    "question": "What is the specimen chamber temperature?",
+    "relevant_sources": [
+      "freezer"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "freezer",
+        "text": "The specimen chamber temperature is minus eighteen degrees Celsius."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h04",
+    "category": "exact",
+    "question": "How often are chamber readings recorded?",
+    "relevant_sources": [
+      "freezer"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "freezer",
+        "text": "Operators record chamber readings every ten minutes."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h05",
+    "category": "exact",
+    "question": "Where is the survey rover assembly point?",
+    "relevant_sources": [
+      "rover"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "rover",
+        "text": "The survey rover assembly point is the west ramp."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h06",
+    "category": "exact",
+    "question": "How long are repair tickets retained?",
+    "relevant_sources": [
+      "tickets"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "tickets",
+        "text": "Repair tickets are retained for ninety days."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h07",
+    "category": "exact",
+    "question": "What is the telescope cover diameter?",
+    "relevant_sources": [
+      "telescope"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "telescope",
+        "text": "The telescope cover diameter is 320 millimeters."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h08",
+    "category": "exact",
+    "question": "When should the telescope mirror be inspected?",
+    "relevant_sources": [
+      "telescope"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "telescope",
+        "text": "Inspect the telescope mirror on Tuesday."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h09",
+    "category": "exact",
+    "question": "Which berth does the island ferry depart from?",
+    "relevant_sources": [
+      "ferry"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "ferry",
+        "text": "The island ferry departs at 09:10 from berth 4."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h10",
+    "category": "exact",
+    "question": "How long does the ferry crossing take?",
+    "relevant_sources": [
+      "ferry"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "ferry",
+        "text": "The ferry crossing takes twenty two minutes."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h11",
+    "category": "exact",
+    "question": "How often does the recorder create snapshots?",
+    "relevant_sources": [
+      "server"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "server",
+        "text": "The recorder creates snapshots every six hours."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h12",
+    "category": "exact",
+    "question": "When do visitor badges expire?",
+    "relevant_sources": [
+      "badge"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "badge",
+        "text": "Visitor badges expire at sunset."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h13",
+    "category": "paraphrase",
+    "question": "Where should a missing entry pass be reported?",
+    "relevant_sources": [
+      "badge"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "badge",
+        "text": "Report a lost visitor badge to the gate warden."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h14",
+    "category": "paraphrase",
+    "question": "What is the maximum ferry parcel weight?",
+    "relevant_sources": [
+      "ferry"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "ferry",
+        "text": "A ferry parcel may weigh at most three kilograms."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h15",
+    "category": "paraphrase",
+    "question": "How frequently are recorder backups made?",
+    "relevant_sources": [
+      "server"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "server",
+        "text": "The recorder creates snapshots every six hours."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h16",
+    "category": "conflicting",
+    "question": "What cleaning intervals do the printer log and temporary printer notice specify?",
+    "relevant_sources": [
+      "printer",
+      "printer-notice"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "printer",
+        "text": "Clean the printer nozzle after every two prints."
+      },
+      {
+        "source_id": "printer-notice",
+        "text": "The temporary printer notice requires nozzle cleaning after every print."
+      }
+    ],
+    "conflict": true
+  },
+  {
+    "id": "h17",
+    "category": "multi_document",
+    "question": "What are the repair ticket retention period and telescope cover diameter?",
+    "relevant_sources": [
+      "telescope",
+      "tickets"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "tickets",
+        "text": "Repair tickets are retained for ninety days."
+      },
+      {
+        "source_id": "telescope",
+        "text": "The telescope cover diameter is 320 millimeters."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h18",
+    "category": "multi_chunk",
+    "question": "Where is the survey rover assembly point and when does the survey rover return?",
+    "relevant_sources": [
+      "rover"
+    ],
+    "required_evidence": [
+      {
+        "source_id": "rover",
+        "text": "The survey rover assembly point is the west ramp."
+      },
+      {
+        "source_id": "rover",
+        "text": "The survey rover returns at 17:00."
+      }
+    ],
+    "conflict": false
+  },
+  {
+    "id": "h19",
+    "category": "unanswerable",
+    "question": "Who supplies the workshop printer?",
+    "relevant_sources": [],
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "h20",
+    "category": "unanswerable",
+    "question": "What is the specimen chamber serial number?",
+    "relevant_sources": [],
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "h21",
+    "category": "unanswerable",
+    "question": "What is the telescope purchase price?",
+    "relevant_sources": [],
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "h22",
+    "category": "unanswerable",
+    "question": "What password grants recorder access?",
+    "relevant_sources": [],
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "h23",
+    "category": "unanswerable",
+    "question": "What are the repair technicians salaries?",
+    "relevant_sources": [],
+    "required_evidence": [],
+    "conflict": false
+  },
+  {
+    "id": "h24",
+    "category": "unanswerable",
+    "question": "How many rings surround Saturn?",
+    "relevant_sources": [],
+    "required_evidence": [],
+    "conflict": false
+  }
+]

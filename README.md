@@ -202,3 +202,40 @@ Redis remains a separate synthetic cache-aside experiment. See
 [the database engineering guide](memory/ADVANCED_DATABASES.md) for every file,
 connection, SQL query, transaction, index, pool operation and cache lifecycle, and
 [the Milestone 12 report](diagnostics/milestone-12-report.md) for actual tests/plans.
+
+## Milestone 13 — Knowledge ingestion and retrieval
+
+An independent, explicitly approved research corpus now supports persistent document
+versions, overlapping chunks, atomic active-index replacement and a standard-library
+TF-IDF/cosine retriever. Bounded untrusted evidence contexts carry stable citations;
+the offline answer demonstration returns verified quotations or abstains. Run
+`python -m knowledge.demo` for controlled loopback HTML ingestion and measured
+evaluation without LLM calls or downloads. The optional semantic experiment is
+unavailable and skipped in this environment. See [the knowledge guide](knowledge/README.md)
+for every file, schema, calculation and lifecycle, and
+[the Milestone 13 report](diagnostics/milestone-13-report.md) for actual tests,
+retrieval/grounding results, failed cases and limitations.
+
+## Milestone 13.1 — RAG failure analysis and evaluation
+
+The original 25 questions now have sufficient-evidence annotations and oracle
+diagnostics; a separate frozen 24-question dataset checks generalization. An opt-in
+lexical evidence selector separates compound requests, validates requested value
+types and reports possible conflicts without changing default retrieval or agent
+execution. Run `python -m knowledge.benchmark --include-heldout --repeats 5 --output .local/milestone131-comparison.json`
+for an offline comparison. Read [the algorithm/evaluation guide](knowledge/FAILURE_ANALYSIS.md)
+and [the actual results and remaining failures](diagnostics/milestone-13.1-report.md).
+Held-out regressions remain visible; this experiment does not replace the default
+Milestone 13 answer path.
+
+## Milestone 14 — Optional LangGraph research workflow
+
+`requirements-research.txt` enables a five-node typed research graph that reuses
+existing retrieval, context and answer components. It adds explicit budgets,
+independent output checks, one optional corrective generation attempt and sanitized
+node traces without changing agent execution, jobs, databases or public endpoints.
+Generation is disabled by default; the CLI uses mocked SDK responses. Run
+`python -m research_workflow.demo --output .local/milestone14-demo.json` for offline
+paths and a procedural comparison. Read [the complete workflow guide](research_workflow/README.md)
+and [the validation/benefit report](diagnostics/milestone-14-report.md). Experimental
+selection remains opt-in; passing citation checks does not establish semantic correctness.
