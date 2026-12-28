@@ -1,0 +1,37 @@
+name: browsing-ai-databases
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: browsing_ai
+      POSTGRES_DB: browsing_ai
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["pg_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U browsing_ai -d browsing_ai"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    profiles: [cache]
+    command:
+      - sh
+      - -c
+      - 'exec redis-server --bind 0.0.0.0 --protected-mode yes --requirepass "$$(cat /run/secrets/redis_password)" --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru'
+    secrets: [redis_password]
+    ports: ["127.0.0.1:56379:6379"]
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli ping']
+      interval: 1s
+      timeout: 3s
+      retries: 30
+secrets:
+  postgres_password:
+    file: ./.local/postgres-password.txt
+  redis_password:
+    file: ./.local/redis-password.txt
+volumes:
+  pg_data:

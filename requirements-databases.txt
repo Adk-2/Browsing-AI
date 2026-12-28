@@ -1,0 +1,3 @@
+# Optional Milestone 12 adapters and local learning experiment.
+psycopg[binary,pool]>=3.2,<4
+redis>=5,<9

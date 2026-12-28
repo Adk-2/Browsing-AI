@@ -2,5 +2,6 @@
 
 from .database import Database, MemoryDatabaseError
 from .repository import MemoryRepository
+from .contract import Repository
 
-__all__ = ["Database", "MemoryDatabaseError", "MemoryRepository"]
+__all__ = ["Database", "MemoryDatabaseError", "MemoryRepository", "Repository"]

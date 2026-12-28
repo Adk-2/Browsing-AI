@@ -21,3 +21,6 @@ playwright-report/
 test-results/
 traces/
 /Project_understanding
+
+# Local database credentials, runtime files and generated experiment output
+.local/

@@ -5,36 +5,11 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from .database import Database
-
-
-TOOLS = {"navigate", "fill", "click", "read_page", "get_links"}
-PUBLIC_SELECTORS = {
-    "#search-input", "placeholder=Search the local demo",
-    "#search-button", 'role=button[name="Search"]',
-}
+from .privacy import TOOLS, PUBLIC_SELECTORS, safe_arguments, safe_error_category, safe_goal
 
 
 def now():
     return datetime.now(timezone.utc).isoformat()
-
-
-def safe_arguments(arguments):
-    """Defense after diagnostic redaction: retain only known public selectors.
-
-    Even unknown argument *names* can contain secrets, so never retain them.
-    This list controls storage only; it grants no browser permissions.
-    """
-    if not isinstance(arguments, dict):
-        return {"redacted": True}
-    result = {}
-    for key in ("selector", "text", "url"):
-        if key in arguments:
-            value = arguments[key]
-            result[key] = (value if key == "selector" and isinstance(value, str)
-                           and value in PUBLIC_SELECTORS else "[REDACTED]")
-    if set(arguments) - {"selector", "text", "url"}:
-        result["other_fields"] = "[REDACTED]"
-    return result
 
 
 class MemoryRepository:
@@ -45,15 +20,11 @@ class MemoryRepository:
     def create_task(self, goal):
         task_id, timestamp = str(uuid4()), now()
         # Arbitrary goal prose can contain passwords or copied form values.
-        verb = goal.split(maxsplit=1)[0].lower() if goal.strip() else ""
-        safe_goal = (verb.capitalize() + " [REDACTED]" if verb in
-                     {"search", "fill", "click", "navigate", "read", "open", "visit"}
-                     else "[REDACTED goal]")
         with self.database.transaction() as connection:
             connection.execute("""INSERT INTO tasks
                 (task_id, goal, status, started_at, updated_at)
                 VALUES (?, ?, ?, ?, ?)""",
-                (task_id, safe_goal, "running", timestamp, timestamp))
+                (task_id, safe_goal(goal), "running", timestamp, timestamp))
         return task_id
 
     def begin_action(self, task_id, iteration, tool_name, arguments):
@@ -73,10 +44,7 @@ class MemoryRepository:
         if status not in {"succeeded", "failed", "denied", "invalid", "interrupted"}:
             raise ValueError("Unknown action status.")
         # Categories are application constants; never persist arbitrary exception text.
-        categories = {"permission_denied", "invalid_tool_call", "missing_tool_call_id",
-                      "browser_error", "browser_timeout", "interrupted"}
-        error_category = (error_category if error_category in categories else
-                          "other_error" if error_category is not None else None)
+        error_category = safe_error_category(error_category)
         timestamp = now()
         with self.database.transaction() as connection:
             cursor = connection.execute("""UPDATE actions SET execution_status = ?,

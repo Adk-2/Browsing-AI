@@ -126,23 +126,30 @@ class LocalRequestBoundary:
                 await error_response("internal_error")(scope, receive, send)
 
 
-def create_app(database_path=None, *, model_mode=None, client_factory=None, job_config=None) -> FastAPI:
+def create_app(database_path=None, *, model_mode=None, client_factory=None, job_config=None,
+               repository_provider=None) -> FastAPI:
     """Configure an app without starting Chrome, a server, or an LLM connection."""
     service = TaskService(
         database_path, model_mode=model_mode, client_factory=client_factory,
+        repository_provider=repository_provider,
     )
     manager = JobManager(service, job_config or JobConfig.from_environment())
 
     @asynccontextmanager
     async def lifespan(app):
-        owner = manager.start()
+        database_owner = await asyncio.to_thread(service.open)
         try:
-            yield
+            owner = manager.start()
+            try:
+                yield
+            finally:
+                if owner:
+                    await asyncio.to_thread(manager.stop)
         finally:
-            if owner:
-                await asyncio.to_thread(manager.stop)
+            if database_owner:
+                await asyncio.to_thread(service.close)
 
-    app = FastAPI(title="Browsing AI — local backend", version="0.11.0", debug=False, lifespan=lifespan)
+    app = FastAPI(title="Browsing AI — local backend", version="0.12.0", debug=False, lifespan=lifespan)
     app.state.task_service = service
     app.state.job_manager = manager
     app.add_middleware(LocalRequestBoundary)

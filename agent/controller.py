@@ -23,7 +23,7 @@ from tools import (
     ToolDispatcher,
 )
 
-from memory import MemoryRepository, MemoryDatabaseError
+from memory import MemoryRepository, MemoryDatabaseError, Repository
 
 from .state import AgentState
 from .progress import ProgressNotice, ProgressObserver, notify
@@ -97,7 +97,7 @@ class AgentController:
         allowed_url: str = DEFAULT_ALLOWED_URL,
         permitted_operations: dict[str, set[str] | None] | None = None,
         completion_checker: CompletionChecker | None = None,
-        memory_repository: MemoryRepository | None = None,
+        memory_repository: Repository | None = None,
         observer: ProgressObserver | None = None,
     ) -> None:
         if max_iterations < 1:

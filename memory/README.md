@@ -1,5 +1,9 @@
 # Milestone 08: SQLite agent history
 
+Milestone 12 preserves this SQLite behavior and adds an optional PostgreSQL
+repository. See [advanced database engineering](ADVANCED_DATABASES.md) for the
+shared contract, pooled connections, additive migrations and separate Redis experiment.
+
 Persistence is enabled by default in `AgentController.run()`. It records history;
 it does not supply past tasks to the model, change decisions, or resume actions.
 No dependency was added: SQLite ships with Python.

@@ -14,7 +14,8 @@ from agent.controller import DEFAULT_ALLOWED_URL
 from agent.progress import ProgressNotice, ProgressObserver, notify
 from browser import BrowserEngine
 from llm import LLMClient, LLMConfigurationError, LLMResponse
-from memory import Database, MemoryDatabaseError, MemoryRepository
+from memory import MemoryDatabaseError, Repository
+from memory.provider import RepositoryProvider
 from tools import ToolDispatcher
 
 from .schemas import (
@@ -88,8 +89,10 @@ class TaskService:
     def __init__(
         self, database_path=None, *, model_mode: str | None = None,
         client_factory: Callable[[str], object] | None = None,
+        repository_provider=None,
     ) -> None:
-        self.database = Database(database_path)  # Holds a path, never a shared connection.
+        self.repository_provider = repository_provider or RepositoryProvider(database_path)
+        self.database = self.repository_provider.database
         self.model_mode = model_mode if model_mode is not None else os.getenv(
             "BROWSING_AI_MODEL_MODE", "offline"
         )
@@ -97,9 +100,15 @@ class TaskService:
             raise ValueError("BROWSING_AI_MODEL_MODE must be offline or live")
         self.client_factory = client_factory
 
-    def repository(self) -> MemoryRepository:
-        """Every repository operation opens/closes its own SQLite connection."""
-        return MemoryRepository(self.database)
+    def open(self):
+        return self.repository_provider.open()
+
+    def close(self):
+        self.repository_provider.close()
+
+    def repository(self) -> Repository:
+        """Operations own a short SQLite connection or a PostgreSQL pool lease."""
+        return self.repository_provider.get()
 
     def health(self) -> HealthResponse:
         self.repository()  # Check that SQLite can be opened and initialized.

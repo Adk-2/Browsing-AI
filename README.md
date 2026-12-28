@@ -191,3 +191,14 @@ for actual local HTTP streaming, heartbeat, disconnect and reconnect checks with
 live model calls. See [the background job guide](api/JOBS.md) for every new file,
 thread, queue, generator, state transition and request lifecycle, and
 [the Milestone 11 report](diagnostics/milestone-11-report.md) for measured validation.
+
+## Milestone 12 — Advanced database engineering
+
+SQLite stays the default. A shared repository contract and optional Psycopg 3
+PostgreSQL adapter add bounded pooling, transactional versioned initialization and
+history indexes. Existing SQLite data is never migrated. `compose.databases.yml`
+starts databases on loopback-only ports with a persistent PostgreSQL volume.
+Redis remains a separate synthetic cache-aside experiment. See
+[the database engineering guide](memory/ADVANCED_DATABASES.md) for every file,
+connection, SQL query, transaction, index, pool operation and cache lifecycle, and
+[the Milestone 12 report](diagnostics/milestone-12-report.md) for actual tests/plans.
