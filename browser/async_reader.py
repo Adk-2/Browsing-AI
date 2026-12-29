@@ -1,5 +1,7 @@
 """Independent, allowlisted batch reads using only asynchronous Playwright."""
 
+from browser.runtime import browser_launch_options
+
 import asyncio
 import math
 from dataclasses import dataclass
@@ -179,7 +181,7 @@ class AsyncBatchReader:
         tasks = []
         try:
             playwright = await async_playwright().start()
-            browser = await playwright.chromium.launch(channel="chrome", headless=True)
+            browser = await playwright.chromium.launch(**browser_launch_options())
             tasks = [
                 asyncio.create_task(self._read_one(browser, semaphore, url, allowed))
                 for url, allowed in zip(inputs, permitted)

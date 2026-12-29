@@ -1,0 +1,47 @@
+name: Offline local CI
+
+# Trusted pushes/manual execution only. No untrusted PR code on a local Docker runner.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webweaver-local-ci
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # An explicitly provisioned local Linux runner; no paid hosted runner is created.
+    runs-on: [self-hosted, linux, x64, webweaver-local]
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/source-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out trusted source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          clean: false
+          path: source-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Reproducible frontend install, strict TypeScript and production compilation
+        run: docker build --provenance=false --target frontend -t webweaver-frontend:milestone19 .
+      - name: Hash-checked Python install and matching browser runtime
+        run: python3 -m deployment.build --target runtime
+      - name: Build isolated regression image
+        run: python3 -m deployment.build --target tests
+      - name: Python regression and actual HTTP/Playwright integration
+        run: >-
+          docker run --rm --init --network none --read-only --cap-drop ALL
+          --security-opt no-new-privileges --shm-size 256m
+          --tmpfs /tmp:rw,nosuid,nodev,size=1g,mode=1777
+          webweaver-tests:milestone19
+      - name: Container health, real research/jobs/SSE, persistence and graceful shutdown
+        run: python3 -m deployment.verify_container
+      - name: Optional backend implementations against dedicated isolated databases
+        run: python3 -m deployment.database_checks
+      # Deliberately no login, image push, release publishing or deployment step.

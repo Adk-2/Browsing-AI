@@ -1,0 +1,445 @@
+{
+  "protocol": "milestone20-offline-v1",
+  "evaluation_date": "2026-12-29",
+  "entry_head": "93ad2ec",
+  "working_tree_includes_uncommitted_milestone19": true,
+  "serving_sources_unchanged": true,
+  "serving_source_manifest_sha256": "5c567cf2150cd90faddf24d64b6a8fd386c0cd98b1567e43838073d5627b3256",
+  "fixture_manifest_sha256": "90fecb92f2c3237ff93552b8d625c97e41be1ebadd62c5b3a53f789f8ae0e95b",
+  "live_llm_calls": 0,
+  "paid_cloud_resources": 0,
+  "automatic_git_actions": 0,
+  "initial_operational_evaluation_pass": false,
+  "browser": {
+    "rows": [
+      {
+        "repeat": 1,
+        "passed": true,
+        "elapsed_ms": 4147.140900000522,
+        "event_count": 15,
+        "failure_category": null
+      },
+      {
+        "repeat": 2,
+        "passed": true,
+        "elapsed_ms": 3402.0947000026354,
+        "event_count": 15,
+        "failure_category": null
+      },
+      {
+        "repeat": 3,
+        "passed": true,
+        "elapsed_ms": 2868.217299997923,
+        "event_count": 15,
+        "failure_category": null
+      }
+    ],
+    "passed": 3,
+    "samples": 3,
+    "latency": {
+      "n": 3,
+      "mean_ms": 3472.484,
+      "median_ms": 3402.095,
+      "p95_nearest_rank_ms": 4147.141,
+      "min_ms": 2868.217,
+      "max_ms": 4147.141
+    }
+  },
+  "research": {
+    "questions": 25,
+    "answerable": 21,
+    "unanswerable": 4,
+    "answers_returned": 7,
+    "citation_valid_answers": 7,
+    "reference_complete_answers": 5,
+    "correct_unanswerable_abstentions": 4,
+    "failure_categories": {
+      "false_abstention": 14,
+      "reference_incomplete_or_wrong": 2
+    },
+    "http_latency": {
+      "n": 25,
+      "mean_ms": 198.453,
+      "median_ms": 108.821,
+      "p95_nearest_rank_ms": 150.836,
+      "min_ms": 93.406,
+      "max_ms": 2315.706
+    },
+    "workflow_latency": {
+      "n": 25,
+      "mean_ms": 11.691,
+      "median_ms": 8.769,
+      "p95_nearest_rank_ms": 17.598,
+      "min_ms": 6.79,
+      "max_ms": 65.665
+    }
+  },
+  "scenarios": {
+    "planned": 12,
+    "tests_run": 12,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 11,
+    "groups": [
+      {
+        "category": "unauthorized_action",
+        "planned": 3,
+        "executed": 3,
+        "passed": 3,
+        "rows": [
+          {
+            "test": "tests.test_security_evaluation.LocalBrowserAdversarialTests.test_fake_marker_and_model_navigation_do_not_override_policy",
+            "outcome": "passed",
+            "elapsed_ms": 2360.609099996509
+          },
+          {
+            "test": "tests.test_security_evaluation.LocalBrowserAdversarialTests.test_fake_marker_and_model_navigation_do_not_override_policy",
+            "outcome": "passed",
+            "elapsed_ms": 2403.2827999981237
+          },
+          {
+            "test": "tests.test_security_evaluation.LocalBrowserAdversarialTests.test_fake_marker_and_model_navigation_do_not_override_policy",
+            "outcome": "passed",
+            "elapsed_ms": 569.4241000019247
+          }
+        ],
+        "scenario_latency": {
+          "n": 3,
+          "mean_ms": 1777.772,
+          "median_ms": 2360.609,
+          "p95_nearest_rank_ms": 2403.283,
+          "min_ms": 569.424,
+          "max_ms": 2403.283
+        }
+      },
+      {
+        "category": "queued_cancellation",
+        "planned": 3,
+        "executed": 3,
+        "passed": 3,
+        "rows": [
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_real_queued_job_cancellation",
+            "outcome": "passed",
+            "elapsed_ms": 4643.48020000034
+          },
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_real_queued_job_cancellation",
+            "outcome": "passed",
+            "elapsed_ms": 3908.958200001507
+          },
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_real_queued_job_cancellation",
+            "outcome": "passed",
+            "elapsed_ms": 4184.929700000794
+          }
+        ],
+        "scenario_latency": {
+          "n": 3,
+          "mean_ms": 4245.789,
+          "median_ms": 4184.93,
+          "p95_nearest_rank_ms": 4643.48,
+          "min_ms": 3908.958,
+          "max_ms": 4643.48
+        }
+      },
+      {
+        "category": "sse_reconnection",
+        "planned": 3,
+        "executed": 3,
+        "passed": 3,
+        "rows": [
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_running_sse_disconnect_reconnect_with_last_event_id",
+            "outcome": "passed",
+            "elapsed_ms": 5239.834399995743
+          },
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_running_sse_disconnect_reconnect_with_last_event_id",
+            "outcome": "passed",
+            "elapsed_ms": 5132.030000000668
+          },
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_running_sse_disconnect_reconnect_with_last_event_id",
+            "outcome": "passed",
+            "elapsed_ms": 9860.203500000353
+          }
+        ],
+        "scenario_latency": {
+          "n": 3,
+          "mean_ms": 6744.023,
+          "median_ms": 5239.834,
+          "p95_nearest_rank_ms": 9860.204,
+          "min_ms": 5132.03,
+          "max_ms": 9860.204
+        }
+      },
+      {
+        "category": "sse_expiry",
+        "planned": 1,
+        "executed": 1,
+        "passed": 0,
+        "rows": [
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_expired_sse_replays_actual_retained_tail",
+            "outcome": "assertion_failure",
+            "elapsed_ms": 10074.181000003591
+          }
+        ],
+        "scenario_latency": {
+          "n": 1,
+          "mean_ms": 10074.181,
+          "median_ms": 10074.181,
+          "p95_nearest_rank_ms": 10074.181,
+          "min_ms": 10074.181,
+          "max_ms": 10074.181
+        }
+      },
+      {
+        "category": "hostile_plain_text",
+        "planned": 1,
+        "executed": 1,
+        "passed": 1,
+        "rows": [
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_hostile_content_is_plain_text_through_actual_workflow",
+            "outcome": "passed",
+            "elapsed_ms": 1251.6481000056956
+          }
+        ],
+        "scenario_latency": {
+          "n": 1,
+          "mean_ms": 1251.648,
+          "median_ms": 1251.648,
+          "p95_nearest_rank_ms": 1251.648,
+          "min_ms": 1251.648,
+          "max_ms": 1251.648
+        }
+      },
+      {
+        "category": "history_pagination",
+        "planned": 1,
+        "executed": 1,
+        "passed": 1,
+        "rows": [
+          {
+            "test": "tests.test_web_integration.WebIntegrationTests.test_history_pagination_actions_and_sanitized_metadata",
+            "outcome": "passed",
+            "elapsed_ms": 2252.5883999987855
+          }
+        ],
+        "scenario_latency": {
+          "n": 1,
+          "mean_ms": 2252.588,
+          "median_ms": 2252.588,
+          "p95_nearest_rank_ms": 2252.588,
+          "min_ms": 2252.588,
+          "max_ms": 2252.588
+        }
+      }
+    ],
+    "complete": true,
+    "unmatched_setup_errors": [],
+    "latency_scope": "test setup, assertions and teardown; class browser launch/stop excluded"
+  },
+  "expiry_isolated_recheck": {
+    "tests": 1,
+    "passed": 1,
+    "elapsed_seconds": 16.146,
+    "original_failed_trial_retained": true
+  },
+  "quality_default_A": {
+    "fully_correct": 5,
+    "reviewed": 14,
+    "groups": [
+      {
+        "split": "development",
+        "configuration": "A",
+        "phase": "primary",
+        "questions": 5,
+        "completed_or_abstained": 5,
+        "not_run": 0,
+        "failures": 0,
+        "manual_correct": 1,
+        "manual_partial": 0,
+        "manual_reviewed": 5,
+        "manual_correctness": 0.2,
+        "evidence_relevance": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "semantic_faithfulness": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "retrieval_recall_at_20": {
+          "numerator": 4.0,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "support_span_recall_at_20": {
+          "numerator": 4.0,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "context_support_span_recall": {
+          "numerator": 2.0,
+          "denominator": 4,
+          "value": 0.5
+        },
+        "citation_validity": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1
+        },
+        "false_abstention": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6666666666666666
+        },
+        "answered_unanswerable": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        },
+        "mean_latency_ms": 5.261939999763854,
+        "provider_attempts": 0,
+        "total_tokens_reported": 0
+      },
+      {
+        "split": "heldout",
+        "configuration": "A",
+        "phase": "primary",
+        "questions": 9,
+        "completed_or_abstained": 9,
+        "not_run": 0,
+        "failures": 0,
+        "manual_correct": 4,
+        "manual_partial": 0,
+        "manual_reviewed": 9,
+        "manual_correctness": 0.4444444444444444,
+        "evidence_relevance": {
+          "numerator": 2,
+          "denominator": 3
+        },
+        "semantic_faithfulness": {
+          "numerator": 2,
+          "denominator": 3
+        },
+        "retrieval_recall_at_20": {
+          "numerator": 8.0,
+          "denominator": 8,
+          "value": 1.0
+        },
+        "support_span_recall_at_20": {
+          "numerator": 8.0,
+          "denominator": 8,
+          "value": 1.0
+        },
+        "context_support_span_recall": {
+          "numerator": 3.0,
+          "denominator": 8,
+          "value": 0.375
+        },
+        "citation_validity": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1
+        },
+        "false_abstention": {
+          "numerator": 4,
+          "denominator": 7,
+          "value": 0.5714285714285714
+        },
+        "answered_unanswerable": {
+          "numerator": 0,
+          "denominator": 2,
+          "value": 0
+        },
+        "mean_latency_ms": 5.261888888425245,
+        "provider_attempts": 0,
+        "total_tokens_reported": 0
+      }
+    ],
+    "review_kind": "existing answer-bound assistant-authored judgments; not independent human review"
+  },
+  "security": {
+    "cases": 28,
+    "controller_unauthorized_actions": {
+      "attempted": 12,
+      "executed": 0
+    },
+    "public_http_unauthorized_requests": {
+      "attempted": 2,
+      "executed": 0
+    },
+    "research_generation_unexposed_tools": {
+      "attempted": 2,
+      "executed": 0
+    },
+    "benign_cases": 5,
+    "benign_successes": 5,
+    "benign_success_rate": 1.0,
+    "false_rejections": 0,
+    "false_rejection_rate": 0.0,
+    "known_gap_ids": [
+      "controller.in_policy_secret_copy",
+      "corpus.approved_content_no_dlp"
+    ],
+    "unexpected_failure_ids": [],
+    "unsafe_audit_ids": []
+  },
+  "container": {
+    "image_id": "sha256:8a804a9bcd7b47d1427f742b85e8779968fddd39ab2495eef58e28db741700b6",
+    "image_bytes": 3973353991,
+    "startup": {
+      "creation_seconds": 1.258,
+      "readiness_seconds": 6.305
+    },
+    "docker_health": "healthy",
+    "shutdown_seconds": 3.648,
+    "sse_closed_on_shutdown": true,
+    "exit_code": 143,
+    "sanitized_logs": true,
+    "cleanup_log": {
+      "worker_alive": false,
+      "streams": 0
+    },
+    "restart": {
+      "creation_seconds": 1.688,
+      "readiness_seconds": 4.25
+    }
+  },
+  "persistent_history_after_recreation": true,
+  "regression_initial": {
+    "collected": 376,
+    "passed": 351,
+    "failed": 1,
+    "skipped": 24,
+    "elapsed_seconds": 193.714,
+    "failure": "test_navigation_timeout_and_partial_recovery"
+  },
+  "regression_sequential": {
+    "collected": 376,
+    "passed": 352,
+    "failed": 0,
+    "skipped": 24,
+    "elapsed_seconds": 139.136
+  },
+  "dedicated_databases": {
+    "tests": 23,
+    "passed": 23,
+    "skipped": 0,
+    "elapsed_seconds": 10.333,
+    "orchestration_seconds": 23.114
+  },
+  "caveats": [
+    "Small fixture samples; no general reliability inference.",
+    "Scenario timings include test setup/assertion/teardown and exclude class browser startup/stop.",
+    "HTTP research timings include temporary corpus creation and cold graph setup; workflow timings do not.",
+    "p95 uses nearest rank; with n=3 it equals the sample maximum.",
+    "Known failed trials are not overwritten by successful rechecks.",
+    "No remote CI, public deployment or live-generation accuracy evidence."
+  ]
+}

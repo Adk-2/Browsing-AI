@@ -4,7 +4,10 @@ No HTTP responses or progress events are mocked. Explicit failure/data injection
 and a gate around the real offline model are identified in their individual tests.
 """
 
+from browser.runtime import browser_launch_options
+
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -23,15 +26,16 @@ from tests.web_server import DisconnectOnce, web_server
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SCREENSHOTS = ROOT / "diagnostics"
+SCREENSHOTS = Path(os.getenv("WEBWEAVER_SCREENSHOT_DIR", str(ROOT / "diagnostics")))
 
 
 @unittest.skipUnless((DIST / "index.html").is_file(), "Build frontend first: cd frontend; npm ci; npm run build")
 class WebIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        SCREENSHOTS.mkdir(parents=True, exist_ok=True)
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel="chrome", headless=True)
+        cls.browser = cls.playwright.chromium.launch(**browser_launch_options())
 
     @classmethod
     def tearDownClass(cls):

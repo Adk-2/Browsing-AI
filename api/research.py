@@ -6,6 +6,7 @@ import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
+from time import perf_counter
 
 from fastapi import APIRouter, Request
 from pydantic import Field, field_validator
@@ -105,9 +106,10 @@ async def finish_task(awaitable):
 
 
 class WebResearchService:
-    def __init__(self, public_policy=None):
+    def __init__(self, public_policy=None, *, telemetry=None):
         self.public_policy = public_policy
         self.busy = threading.Lock()
+        self.telemetry = telemetry
 
     def collections(self):
         items = [Collection(
@@ -133,6 +135,7 @@ class WebResearchService:
         return "http://127.0.0.1:8081/" + source_id
 
     def offline(self, question):
+        started = perf_counter()
         with TemporaryDirectory(prefix="webweaver-research-") as temporary:
             docs = corpus_documents()
             grants = {d["source_id"]: self.fixture_url(d["source_id"]) for d in docs}
@@ -140,6 +143,8 @@ class WebResearchService:
             for doc in docs:
                 store.put(Source(source_id=doc["source_id"], url=grants[doc["source_id"]]),
                           doc["title"], doc["text"])
+            if self.telemetry:
+                self.telemetry.research_stage("ingest", "ok", "ok", perf_counter()-started, None)
             return ResearchWorkflow(TfidfRetriever(store)).run(question)
 
     async def run(self, payload):
@@ -150,16 +155,28 @@ class WebResearchService:
             raise ServiceError("public_fetch_consent_required" if live else "invalid_request")
         if not self.busy.acquire(blocking=False):
             raise ServiceError("research_busy")
+        started = perf_counter()
         try:
             if not live:
                 result = await finish_worker(self.offline, payload.question)
             else:
                 result = await finish_task(self.live(payload.question))
+            if self.telemetry:
+                previous = 0.
+                for event in result.trace:
+                    self.telemetry.research_stage(event.node, event.outcome, event.code,
+                                                  max(0, event.elapsed_ms-previous)/1000, result.run_id)
+                    previous = event.elapsed_ms
+                self.telemetry.model_usage(mode="research_offline", calls=result.model_calls, tokens=0)
             return ResearchResponse(collection_id=payload.collection_id,
                                     mode="live_public" if live else "offline_fixture", result=result)
         except (ServiceError, asyncio.CancelledError):
+            if self.telemetry:
+                self.telemetry.research_stage("setup", "error", "research_unavailable", perf_counter()-started, None)
             raise
         except Exception:
+            if self.telemetry:
+                self.telemetry.research_stage("setup", "error", "research_unavailable", perf_counter()-started, None)
             raise ServiceError("research_unavailable") from None
         finally:
             self.busy.release()
@@ -170,7 +187,11 @@ class WebResearchService:
 
         reader = PublicHTTPReader(self.public_policy)
         with PublicResearchSession(reader) as session:
+            started = perf_counter()
             fetched, outcomes = await session.ingest()
+            if self.telemetry:
+                self.telemetry.research_stage("ingest", "ok" if all(f.success for f in fetched) else "error",
+                    "ok" if all(f.success for f in fetched) else "public_fetch_failed", perf_counter()-started, None)
             # Refuse incomplete live collections rather than hide failed reads.
             if (not fetched or not all(f.success for f in fetched)
                     or not all(o.status in {"inserted", "updated", "unchanged"} for o in outcomes)):

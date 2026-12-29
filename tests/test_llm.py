@@ -1,5 +1,7 @@
 """Unit tests for the Groq client and native browser tool conversion."""
 
+from browser.runtime import browser_launch_options
+
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -321,8 +323,7 @@ class MockedLLMBrowserStateTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.playwright = sync_playwright().start()
         cls.browser = cls.playwright.chromium.launch(
-            channel="chrome",
-            headless=True,
+            **browser_launch_options(),
         )
 
     @classmethod

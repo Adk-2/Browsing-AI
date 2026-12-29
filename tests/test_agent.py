@@ -1,5 +1,7 @@
 """Offline tests for the autonomous agent loop."""
 
+from browser.runtime import browser_launch_options
+
 import unittest
 import os
 from tempfile import TemporaryDirectory
@@ -63,8 +65,7 @@ class AgentControllerTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.playwright = sync_playwright().start()
         cls.browser = cls.playwright.chromium.launch(
-            channel="chrome",
-            headless=True,
+            **browser_launch_options(),
         )
 
     @classmethod

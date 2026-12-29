@@ -1,5 +1,7 @@
 """Synchronous orchestration; HTTP and SQL stay in their respective layers."""
 
+from browser.runtime import browser_launch_options
+
 import json
 import os
 import threading
@@ -90,6 +92,7 @@ class TaskService:
         self, database_path=None, *, model_mode: str | None = None,
         client_factory: Callable[[str], object] | None = None,
         repository_provider=None,
+        telemetry=None,
     ) -> None:
         self.repository_provider = repository_provider or RepositoryProvider(database_path)
         self.database = self.repository_provider.database
@@ -99,6 +102,7 @@ class TaskService:
         if self.model_mode not in {"offline", "live"}:
             raise ValueError("BROWSING_AI_MODEL_MODE must be offline or live")
         self.client_factory = client_factory
+        self.telemetry = telemetry
 
     def open(self):
         return self.repository_provider.open()
@@ -127,6 +131,7 @@ class TaskService:
         if not EXECUTION_LOCK.acquire(blocking=False):
             raise ServiceError("task_busy")
         task_id = None
+        result = None
 
         def progress(notice: ProgressNotice) -> None:
             nonlocal task_id
@@ -140,7 +145,7 @@ class TaskService:
             # Nothing browser-related is created in a dependency or another thread.
             with ExitStack() as resources:
                 playwright = resources.enter_context(sync_playwright())
-                browser = playwright.chromium.launch(channel="chrome", headless=True)
+                browser = playwright.chromium.launch(**browser_launch_options())
                 resources.callback(browser.close)
                 context = resources.enter_context(browser.new_context(
                     service_workers="block", accept_downloads=False,
@@ -165,7 +170,8 @@ class TaskService:
             progress(ProgressNotice(kind="resources_closed", task_id=task_id))
             if state.task_status != "completed":
                 raise ServiceError("task_failed", task_id)
-            return self.get_task(task_id)
+            result = self.get_task(task_id)
+            return result
         except ServiceError:
             raise
         except MemoryDatabaseError:
@@ -177,6 +183,13 @@ class TaskService:
         except Exception:
             raise ServiceError("internal_error", task_id) from None
         finally:
+            if self.telemetry is not None and task_id is not None:
+                try:
+                    recorded = result or self.get_task(task_id)
+                    self.telemetry.model_usage(mode=self.model_mode, calls=recorded.api_calls,
+                                               tokens=recorded.token_usage.total_tokens, task=task_id)
+                except Exception:
+                    pass
             EXECUTION_LOCK.release()
 
     def list_tasks(self, limit: int, offset: int) -> TaskPage:

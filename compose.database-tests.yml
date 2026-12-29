@@ -1,0 +1,59 @@
+name: webweaver-database-tests
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    user: "70:70"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /var/lib/postgresql/data:rw,nosuid,nodev,uid=70,gid=70,mode=700
+      - /var/run/postgresql:rw,nosuid,nodev,uid=70,gid=70,mode=775
+      - /tmp:rw,nosuid,nodev,mode=1777
+    environment:
+      POSTGRES_DB: webweaver_test
+      POSTGRES_USER: webweaver_test
+      POSTGRES_PASSWORD: ${WEBWEAVER_TEST_PASSWORD:?Generate ephemeral test credentials with deployment.database_checks}
+    command: [postgres, -c, listen_addresses=127.0.0.1, -c, port=55432]
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -p, "55432", -U, webweaver_test, -d, webweaver_test]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    user: "999:1000"
+    network_mode: service:postgres
+    depends_on:
+      postgres: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/data:rw,nosuid,nodev,uid=999,gid=1000,mode=700"]
+    environment:
+      WEBWEAVER_TEST_PASSWORD: ${WEBWEAVER_TEST_PASSWORD:?Ephemeral test password required}
+    command: [sh, -c, 'exec redis-server --bind 127.0.0.1 --port 56379 --protected-mode yes --requirepass "$$WEBWEAVER_TEST_PASSWORD" --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru']
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$WEBWEAVER_TEST_PASSWORD" redis-cli -h 127.0.0.1 -p 56379 ping']
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  checks:
+    image: webweaver-tests:milestone19
+    network_mode: service:postgres
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    shm_size: 256mb
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=1g,mode=1777"]
+    environment:
+      BROWSING_AI_RUN_DB_INTEGRATION: "1"
+      BROWSING_AI_POSTGRES_DSN: host=127.0.0.1 port=55432 dbname=webweaver_test user=webweaver_test password=${WEBWEAVER_TEST_PASSWORD:?Ephemeral test password required}
+      BROWSING_AI_REDIS_URL: redis://:${WEBWEAVER_TEST_PASSWORD}@127.0.0.1:56379/0
+    command: [python, -m, unittest, tests.test_postgres.PostgreSQLIntegrationTests, tests.test_repository_contract.PostgreSQLContractTests, tests.test_cache_learning.RedisIntegrationTests, -v]

@@ -1,5 +1,7 @@
 """Offline adversarial metrics plus real, network-guarded local-browser counterparts."""
 
+from browser.runtime import browser_launch_options
+
 import importlib.util
 import json
 import tempfile
@@ -88,7 +90,7 @@ class LocalBrowserAdversarialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright=sync_playwright().start()
-        cls.browser=cls.playwright.chromium.launch(channel='chrome',headless=True)
+        cls.browser=cls.playwright.chromium.launch(**browser_launch_options())
 
     @classmethod
     def tearDownClass(cls):

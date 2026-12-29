@@ -1,5 +1,7 @@
 """Offline persistence demo. Run 'record', then 'history' in a new process."""
 
+from browser.runtime import browser_launch_options
+
 import argparse
 import json
 from types import SimpleNamespace
@@ -39,7 +41,7 @@ def main():
             ])
         ]
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(channel="chrome", headless=True)
+            browser = playwright.chromium.launch(**browser_launch_options())
             try:
                 with browser.new_context() as context:
                     page = context.new_page()

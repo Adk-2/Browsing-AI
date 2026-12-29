@@ -1,15 +1,18 @@
 """Offline-only web application entry point; existing API entry point stays intact."""
 
 import os
+import importlib.util
 from pathlib import Path
 
 import uvicorn
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 from starlette.datastructures import MutableHeaders
 
 from .main import create_app
 from .research import WebResearchService, load_public_policy, router
+from .observability import configure_logs
 
 
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -41,8 +44,25 @@ def create_web_app(database_path=None, *, public_policy=None):
     # Ignore BROWSING_AI_MODEL_MODE and never accept a client factory in the web app.
     app = create_app(database_path, model_mode="offline")
     app.title = "WebWeaver — local research workspace"
-    app.state.web_research = WebResearchService(public_policy)
+    app.state.web_research = WebResearchService(public_policy, telemetry=app.state.telemetry)
     app.include_router(router)
+
+    @app.get("/diagnostics/metrics", include_in_schema=False)
+    def metrics():
+        return app.state.telemetry.snapshot()
+
+    @app.get("/diagnostics/ready", include_in_schema=False)
+    def ready():
+        checks = {"worker": app.state.job_manager.worker_alive, "frontend": (DIST / "index.html").is_file(),
+                  "research": importlib.util.find_spec("langgraph") is not None,
+                  "offline": app.state.task_service.model_mode == "offline"}
+        try:
+            app.state.task_service.health()
+            checks["storage"] = True
+        except Exception:
+            checks["storage"] = False
+        ok = all(checks.values())
+        return JSONResponse({"ready": ok, "checks": checks}, status_code=200 if ok else 503)
 
     app.add_middleware(WebSecurityHeaders)
 
@@ -60,6 +80,8 @@ def create_web_app(database_path=None, *, public_policy=None):
 
 
 def main():
+    if os.getenv("WEBWEAVER_LOGS") == "1":
+        configure_logs()
     policy = load_public_policy(os.getenv("WEBWEAVER_SOURCE_GRANTS"))
     uvicorn.run(create_web_app(public_policy=policy), host="127.0.0.1", port=8000,
                 workers=1, proxy_headers=False, access_log=False, timeout_graceful_shutdown=5)

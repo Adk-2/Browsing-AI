@@ -8,11 +8,13 @@ from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
+from time import perf_counter
 
 from agent.progress import ProgressNotice
 
 from .job_schemas import JobEvent, JobResponse
 from .service import ServiceError
+from .observability import request_id as request_context, job_id as job_context
 
 
 TERMINAL = {"completed", "failed", "cancelled"}
@@ -87,10 +89,13 @@ class _Job:
     error_code: str | None = None
     sequence: int = 0
     subscribers: dict[str, Subscription] = field(default_factory=dict)
+    request_id: str | None = None
+    created_clock: float = field(default_factory=perf_counter)
+    started_clock: float | None = None
 
 
 class JobManager:
-    def __init__(self, service, config: JobConfig | None = None):
+    def __init__(self, service, config: JobConfig | None = None, *, telemetry=None):
         self.service = service
         self.config = config or JobConfig()
         self.changed = threading.Condition()
@@ -100,6 +105,7 @@ class JobManager:
         self._accepting = False
         self._stopping = False
         self._stream_count = 0
+        self.telemetry = telemetry
 
     def start(self):
         """Return ownership so nested test lifespans cannot stop another owner."""
@@ -182,9 +188,12 @@ class JobManager:
                 del self._jobs[victim]
             job_id = str(uuid4())
             job = _Job(job_id, query, deque(maxlen=self.config.event_history_size))
+            job.request_id = request_context.get()
             self._jobs[job_id] = job
             self._pending.append(job_id)
             self._emit(job, "queued")
+            if self.telemetry is not None:
+                self.telemetry.job_queued(job.request_id, job.job_id)
             return self._snapshot(job)
 
     def _finish(self, job, state, error_code=None):
@@ -193,6 +202,11 @@ class JobManager:
         job.error_code = error_code
         job.finished_at = utc_now()
         self._emit(job, state)
+        if self.telemetry is not None:
+            now = perf_counter()
+            self.telemetry.job_finished(outcome=state, duration=now-job.created_clock,
+                running=now-job.started_clock if job.started_clock is not None else 0,
+                correlation=job.request_id, job=job.job_id, task=job.task_id, code=error_code)
 
     def cancel(self, job_id):
         with self.changed:
@@ -226,9 +240,12 @@ class JobManager:
                 query, job.query = job.query, None
                 job.state = "running"
                 job.started_at = utc_now()
+                job.started_clock = perf_counter()
                 self._emit(job, "running")
             error_code = None
             task_id = None
+            request_token = request_context.set(job.request_id)
+            job_token = job_context.set(job.job_id)
             try:
                 result = self.service.execute(
                     query, observer=lambda notice, job_id=job.job_id: self._observe(job_id, notice),
@@ -246,6 +263,8 @@ class JobManager:
                 error_code = "internal_error"
             finally:
                 query = None
+                job_context.reset(job_token)
+                request_context.reset(request_token)
             with self.changed:
                 if task_id is not None:
                     job.task_id = task_id

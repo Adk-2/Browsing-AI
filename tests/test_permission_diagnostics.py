@@ -1,5 +1,7 @@
 """Offline permission regressions with mocked decisions and a real local page."""
 
+from browser.runtime import browser_launch_options
+
 import json
 import unittest
 import os
@@ -22,7 +24,7 @@ class PermissionDiagnosticsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel="chrome", headless=True)
+        cls.browser = cls.playwright.chromium.launch(**browser_launch_options())
 
     @classmethod
     def tearDownClass(cls):

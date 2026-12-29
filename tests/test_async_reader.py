@@ -1,5 +1,7 @@
 """Offline async browser integration and deterministic lifecycle failure tests."""
 
+from browser.runtime import browser_launch_options
+
 import asyncio
 import unittest
 from types import SimpleNamespace
@@ -208,7 +210,7 @@ class AsyncReaderLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_success_closes_all_resources_and_launches_once(self):
         result = (await self.reader.read_batch([self.url]))[0]
         self.assertTrue(result.success)
-        self.playwright.chromium.launch.assert_awaited_once_with(channel="chrome", headless=True)
+        self.playwright.chromium.launch.assert_awaited_once_with(**browser_launch_options())
         self.assert_closed()
 
     async def test_navigation_failure_closes_all_resources(self):

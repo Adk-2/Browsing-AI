@@ -17,6 +17,7 @@ from .schemas import ErrorDetail, ErrorResponse
 from .service import ServiceError, TaskService
 from .jobs import JobConfig, JobError, JobManager
 from .job_routes import router as job_router
+from .observability import ObservabilityMiddleware, Telemetry
 
 
 ERRORS = {
@@ -133,19 +134,21 @@ class LocalRequestBoundary:
 
 
 def create_app(database_path=None, *, model_mode=None, client_factory=None, job_config=None,
-               repository_provider=None) -> FastAPI:
+               repository_provider=None, telemetry=None) -> FastAPI:
     """Configure an app without starting Chrome, a server, or an LLM connection."""
+    telemetry = telemetry or Telemetry()
     service = TaskService(
         database_path, model_mode=model_mode, client_factory=client_factory,
-        repository_provider=repository_provider,
+        repository_provider=repository_provider, telemetry=telemetry,
     )
-    manager = JobManager(service, job_config or JobConfig.from_environment())
+    manager = JobManager(service, job_config or JobConfig.from_environment(), telemetry=telemetry)
 
     @asynccontextmanager
     async def lifespan(app):
         database_owner = await asyncio.to_thread(service.open)
         try:
             owner = manager.start()
+            telemetry.lifecycle("startup", manager.worker_alive, manager.stream_count)
             try:
                 yield
             finally:
@@ -154,11 +157,14 @@ def create_app(database_path=None, *, model_mode=None, client_factory=None, job_
         finally:
             if database_owner:
                 await asyncio.to_thread(service.close)
+            telemetry.lifecycle("shutdown", manager.worker_alive, manager.stream_count)
 
     app = FastAPI(title="Browsing AI — local backend", version="0.12.0", debug=False, lifespan=lifespan)
     app.state.task_service = service
     app.state.job_manager = manager
+    app.state.telemetry = telemetry
     app.add_middleware(LocalRequestBoundary)
+    app.add_middleware(ObservabilityMiddleware, telemetry=telemetry)
     app.include_router(router)
     app.include_router(job_router)
 

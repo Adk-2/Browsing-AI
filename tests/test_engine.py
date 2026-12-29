@@ -1,3 +1,5 @@
+from browser.runtime import browser_launch_options
+
 import unittest
 from pathlib import Path
 from urllib.parse import urljoin
@@ -20,7 +22,7 @@ class BrowserEngineInteractionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel="chrome", headless=True)
+        cls.browser = cls.playwright.chromium.launch(**browser_launch_options())
 
     @classmethod
     def tearDownClass(cls) -> None:
