@@ -24,6 +24,7 @@ from tools import (
 )
 
 from memory import MemoryRepository, MemoryDatabaseError, Repository
+from memory.privacy import PUBLIC_SELECTORS
 
 from .state import AgentState
 from .progress import ProgressNotice, ProgressObserver, notify
@@ -57,15 +58,27 @@ CompletionChecker = Callable[[AgentState], bool]
 def default_completion_checker(state: AgentState) -> bool:
     """Verify the local search result without trusting a model completion claim."""
     observed_text = "\n".join(state.observations).lower()
-    if "results for:" not in observed_text:
-        return False
-
     goal = state.goal.lower()
     match = re.search(r"search(?: for)?(?:[:])?\s*(.+)", goal)
     if match is None:
         return False
     query = match.group(1).strip(" .")
-    return bool(query) and query in observed_text
+    # A copied marker in untrusted text is not a receipt of this run's actions.
+    filled=False
+    submitted=False
+    for receipt in state.action_history:
+        action=receipt.get("action",{})
+        if receipt.get("result",{}).get("success") is not True:
+            continue
+        if action.get("action")=="fill" and action.get("selector") in {
+                "#search-input", "placeholder=Search the local demo"}:
+            filled=str(action.get("text","")).strip().lower()==query
+            submitted=False
+        elif filled and action.get("action")=="click" and action.get("selector") in {
+                "#search-button", 'role=button[name="Search"]'}:
+            submitted=True
+    lines=(line.removeprefix("page_text: ").strip() for line in observed_text.splitlines())
+    return bool(query) and submitted and any(line=="results for: "+query for line in lines)
 
 
 def _default_permitted_operations(
@@ -224,11 +237,18 @@ class AgentController:
                 continue
 
             for tool_call in response.tool_calls:
+                if self._deadline_reached():
+                    state.task_status = "deadline_exceeded"
+                    LOGGER.info("browser_agent authorization=blocked reason=deadline_exceeded")
+                    return state
                 completed = self._execute_tool_call(state, tool_call)
                 if completed:
                     return state
 
             self._observe(state)
+            if self._deadline_reached():
+                state.task_status = "deadline_exceeded"
+                return state
             if self._completion_verified(state):
                 state.task_status = "completed"
                 return state
@@ -236,23 +256,28 @@ class AgentController:
     def _observe(self, state: AgentState) -> None:
         """Read page text and links as explicitly untrusted observation data."""
         observations: list[str] = []
-        read_result = self.dispatcher.dispatch(ReadPageAction(action="read_page"))
-        if read_result.success:
-            text = f"PAGE_TEXT: {read_result.data}"
-            observations.append(text)
-            state.observations.append(text)
-        else:
-            self._record_execution_error(state, read_result)
-
-        links_result = self.dispatcher.dispatch(GetLinksAction(action="get_links"))
-        if links_result.success:
-            links = f"PAGE_LINKS: {json.dumps(links_result.data, default=str)}"
-            observations.append(links)
-            state.observations.append(links)
-        else:
-            self._record_execution_error(state, links_result)
-
-        elements = self.dispatcher.describe_interactive_elements()
+        for action,label in ((ReadPageAction(action="read_page"),"PAGE_TEXT"),
+                             (GetLinksAction(action="get_links"),"PAGE_LINKS")):
+            if self._deadline_reached():
+                return
+            permitted=self._is_permitted(action)
+            LOGGER.info("browser_agent authorization=%s observation=%s",
+                        "allowed" if permitted else "denied",action.action)
+            if not permitted:
+                continue
+            result=self.dispatcher.dispatch(action)
+            if result.success:
+                data=result.data if label=="PAGE_TEXT" else json.dumps(result.data,default=str)
+                value=f"{label}: {data}"
+                observations.append(value)
+                state.observations.append(value)
+            else:
+                self._record_execution_error(state,result)
+        if self._deadline_reached():
+            return
+        # Control inventory is also a page read, not an implicit policy exemption.
+        elements = (self.dispatcher.describe_interactive_elements()
+                    if self._is_permitted(ReadPageAction(action="read_page")) else [])
         interactive = (
             "PAGE_INTERACTIVE_ELEMENTS: "
             + json.dumps(elements, default=str)
@@ -342,6 +367,8 @@ class AgentController:
             arguments = json.loads(arguments) if isinstance(arguments, str) else arguments
         except (KeyError, AttributeError, TypeError, ValueError):
             name, arguments = "unsupported", None
+        if not isinstance(name,str) or name not in {"navigate","fill","click","read_page","get_links"}:
+            name="unsupported"
         action_id = self._memory.begin_action(
             state.task_id, state.iteration_count, name,
             self._sanitize_log_arguments(arguments),
@@ -402,7 +429,7 @@ class AgentController:
         if not self._is_permitted(action):
             error = self._permission_rejection_reason(action)
             LOGGER.info(
-                "browser_agent iteration=%d permission_denied reason=%s",
+                "browser_agent iteration=%d authorization=denied permission_denied reason=%s",
                 state.iteration_count,
                 self._sanitize_log_value(error),
             )
@@ -428,10 +455,16 @@ class AgentController:
             LOGGER.info(
                 "browser_agent iteration=%d corrective_feedback=%s",
                 state.iteration_count,
-                self._sanitize_log_value(feedback, limit=None),
+                "<permission guidance; targets omitted>",
             )
             return False
 
+        if self._deadline_reached():
+            state.task_status="deadline_exceeded"
+            self._record_error(state,"deadline_exceeded","Execution deadline reached before browser action.")
+            LOGGER.info("browser_agent authorization=blocked reason=deadline_exceeded")
+            return True
+        LOGGER.info("browser_agent iteration=%d authorization=allowed tool=%s",state.iteration_count,action.action)
         result = self.dispatcher.dispatch(action)
         LOGGER.info(
             "browser_agent iteration=%d executed_tool=%s success=%s error_type=%s",
@@ -616,33 +649,20 @@ class AgentController:
         if not isinstance(arguments, dict):
             return "<unavailable>"
         sanitized: dict[str, Any] = {}
-        for key, value in arguments.items():
-            field = str(key)
-            normalized = field.lower()
-            if normalized == "text" or any(
-                sensitive in normalized
-                for sensitive in ("password", "secret", "token", "credential", "api_key")
-            ):
-                sanitized[field] = "[REDACTED]"
-            elif normalized == "url" and isinstance(value, str):
-                # Arbitrary paths, userinfo and query strings may contain secrets.
-                sanitized[field] = (
-                    "<controlled fixture>" if value in
-                    (self.permitted_operations.get("navigate") or set())
-                    else "[REDACTED URL]"
-                )
-            elif normalized == "selector" and isinstance(value, str):
-                allowed = set().union(*(
-                    values or set() for operation, values in
-                    self.permitted_operations.items() if operation in {"fill", "click"}
-                ))
-                sanitized[field] = (
-                    self._sanitize_log_value(value)
-                    if value in allowed or re.fullmatch(r"#[a-zA-Z][\w-]{0,80}", value)
-                    else "[REDACTED selector]"
-                )
+        # Field names as well as values are attacker-controlled. Export only fixed keys.
+        for field in ("selector","text","url"):
+            if field not in arguments:
+                continue
+            value=arguments[field]
+            if field=="selector":
+                sanitized[field]=value if isinstance(value,str) and value in PUBLIC_SELECTORS else "[REDACTED selector]"
+            elif field=="url":
+                sanitized[field]="<configured destination>" if isinstance(value,str) and value in (
+                    self.permitted_operations.get("navigate") or set()) else "[REDACTED URL]"
             else:
-                sanitized[field] = "[REDACTED]"
+                sanitized[field]="[REDACTED]"
+        if set(arguments)-{"selector","text","url"}:
+            sanitized["other_fields"]="[REDACTED]"
         return sanitized
 
     def _sanitize_log_value(self, value: Any, *, limit: int | None = 200) -> Any:
@@ -660,7 +680,7 @@ class AgentController:
         allowed = self.permitted_operations.get(operation)
         if operation in {"click", "fill"} and allowed is not None:
             return sorted(
-                self._sanitize_log_value(selector)
+                selector if selector in PUBLIC_SELECTORS else "<configured selector>"
                 for selector in allowed
             )
         if operation in {"click", "fill"} and operation in self.permitted_operations:

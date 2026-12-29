@@ -1,7 +1,6 @@
 """Communicate with Groq without owning browser or action logic."""
 
 import os
-import re
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from time import perf_counter
@@ -53,6 +52,7 @@ class LLMResponse:
     tool_calls: tuple[Any, ...]
     usage: dict[str, int]
     latency_ms: float
+    usage_reported: bool = True
 
 
 class LLMClient:
@@ -67,12 +67,14 @@ class LLMClient:
         groq_client: Any | None = None,
         reasoning_effort: str = "low",
         max_completion_tokens: int = 1024,
+        response_format: dict[str, Any] | None = None,
     ) -> None:
         """Load environment values and configure a Groq client with no retries."""
         load_dotenv()
         self.model = model or os.getenv("GROQ_MODEL")
         self.reasoning_effort = reasoning_effort
         self.max_completion_tokens = max_completion_tokens
+        self.response_format = response_format
         if not self.model:
             raise LLMConfigurationError(
                 "GROQ_MODEL is required. Set it in the environment or .env."
@@ -129,20 +131,22 @@ class LLMClient:
         if tools:
             request["tools"] = tools
             request["tool_choice"] = "auto"
+        if self.response_format is not None:
+            request["response_format"] = self.response_format
 
         started_at = perf_counter()
         try:
             response = self._client.chat.completions.create(**request)
         except AuthenticationError as error:
-            raise _request_error(error, "authentication_failure") from error
+            raise _request_error(error, "authentication_failure") from None
         except RateLimitError as error:
-            raise _request_error(error, "rate_limit") from error
+            raise _request_error(error, "rate_limit") from None
         except APITimeoutError as error:
-            raise _request_error(error, "request_timeout") from error
+            raise _request_error(error, "request_timeout") from None
         except APIConnectionError as error:
-            raise _request_error(error, "connection_failure") from error
+            raise _request_error(error, "connection_failure") from None
         except GroqError as error:
-            raise _request_error(error, "api_failure") from error
+            raise _request_error(error, "api_failure") from None
         latency_ms = (perf_counter() - started_at) * 1000
 
         message = response.choices[0].message
@@ -156,6 +160,7 @@ class LLMClient:
                 "total_tokens": getattr(usage, "total_tokens", 0),
             },
             latency_ms=latency_ms,
+            usage_reported=usage is not None,
         )
 
 
@@ -168,14 +173,6 @@ def _request_error(error: Exception, fallback_type: str) -> LLMRequestError:
         error_body.get("code")
         if isinstance(error_body, dict)
         else None
-    )
-    raw_message = (
-        error_body.get("message")
-        if isinstance(error_body, dict)
-        else None
-    )
-    diagnostic = _sanitize_diagnostic(
-        raw_message if isinstance(raw_message, str) else str(error)
     )
 
     error_type = fallback_type
@@ -196,7 +193,7 @@ def _request_error(error: Exception, fallback_type: str) -> LLMRequestError:
         retryable = True
 
     message = {
-        "tool_use_failed": "Groq rejected tool use because no tool was called.",
+        "tool_use_failed": "Groq rejected tool use because the model did not call a tool.",
         "authentication_failure": "Groq authentication failed. Check GROQ_API_KEY.",
         "rate_limit": "Groq rate limit reached. Retry later.",
         "request_timeout": "The Groq request timed out.",
@@ -209,22 +206,11 @@ def _request_error(error: Exception, fallback_type: str) -> LLMRequestError:
         error_type,
         message,
         status_code=status_code,
-        code=code,
-        diagnostic=diagnostic,
+        code=code if code == "tool_use_failed" else None,
+        diagnostic=message,
         retry_after_seconds=_retry_after_seconds(error),
         retryable=retryable,
     )
-
-
-def _sanitize_diagnostic(value: str) -> str:
-    """Redact credential-like values and cap diagnostic length."""
-    sanitized = re.sub(
-        r"(?i)(api[_-]?key|authorization|bearer)\s*[:=]?\s*[^\s,]+",
-        "[REDACTED]",
-        value,
-    )
-    sanitized = re.sub(r"(?i)gsk_[a-z0-9_-]+", "[REDACTED]", sanitized)
-    return sanitized[:300]
 
 
 def _retry_after_seconds(error: Exception) -> float | None:

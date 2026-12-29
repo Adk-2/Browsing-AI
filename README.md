@@ -239,3 +239,51 @@ Generation is disabled by default; the CLI uses mocked SDK responses. Run
 paths and a procedural comparison. Read [the complete workflow guide](research_workflow/README.md)
 and [the validation/benefit report](diagnostics/milestone-14-report.md). Experimental
 selection remains opt-in; passing citation checks does not establish semantic correctness.
+
+## Milestone 15 — Authorized public HTTPS research
+
+`public_research` adds a separate read-only HTTPX reader with exact operator grants,
+public DNS validation and numeric-IP TLS pinning, robots checks, origin pacing,
+bounded streaming/decompression and isolated temporary knowledge corpora. It reuses
+existing ingestion, retrieval and the optional research graph without expanding
+browser permissions or enabling model calls. Run `python -m public_research.demo --live --output .local/milestone15-live.json`
+for the fixed three-page official documentation experiment. Persistence requires
+separate explicit flags. See [the implementation/security guide](public_research/README.md)
+and [the actual results and manual evidence review](diagnostics/milestone-15-report.md).
+
+## Milestone 16 — Agent security and adversarial evaluation
+
+An offline synthetic suite now checks controller authorization, read permissions,
+completion receipts, deadlines, tool-free research generation, citations, corpus
+isolation and sanitized audit records. Confirmed gaps in observations, completion,
+deadline checks and diagnostic redaction were patched without adding permissions,
+tools, dependencies or endpoints. Run `python -m security_evaluation.run --output .local/milestone16-adversarial.json`.
+Read [the threat model/security guide](security_evaluation/README.md) and
+[the actual evaluation report](diagnostics/milestone-16-report.md). Known in-policy
+disclosure limits remain explicit; scripted tests do not prove LLM injection immunity.
+
+## Milestone 17 — Research answer quality evaluation
+
+A frozen public/non-sensitive benchmark separates five development questions from
+nine held-out cases and compares default extraction, the existing Groq adapter and
+an opt-in relaxed evidence gate. Source-based manual judgments distinguish semantic
+correctness from citation validity; oracle and extractive shadows diagnose gate and
+interpretation failures. Run `python -m answer_quality.run --output .local/milestone17-offline.json`
+inside the project virtual environment. Offline mode never constructs a provider
+client. Paid generation requires the separate explicit `--live-generation` invocation,
+retains `openai/gpt-oss-20b`, disables SDK retries and shares a twelve-request maximum
+across all configurations, corrections and oracle experiments. No live model call
+was made during implementation. Read [the implementation guide](answer_quality/README.md)
+and [the measured results and limitations](diagnostics/milestone-17-report.md).
+
+## Milestone 18 — WebWeaver frontend and backend integration
+
+The React/strict TypeScript/Vite workspace now connects approved ephemeral research,
+actual local-fixture jobs and replayable SSE, plus persistent sanitized browser history.
+Build with `cd frontend; npm ci --ignore-scripts; npm run build`, return to this directory,
+and run `.\.venv\Scripts\python.exe -m api.web`. Open http://127.0.0.1:8000/.
+The web entry point forces offline model decisions; live LLM generation stays disabled.
+Public HTTPS reads require reviewed server grants and per-request consent. No arbitrary
+URL, private corpus or website automation input is exposed. Read
+[the implementation/startup guide](frontend/README.md) and
+[the validation report and screenshots](diagnostics/milestone-18-report.md).

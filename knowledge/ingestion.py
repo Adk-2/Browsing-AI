@@ -39,7 +39,7 @@ class KnowledgeIngestor:
             try:
                 outcome = await asyncio.to_thread(
                     self.store.put, source, result.title, result.content,
-                    retrieved_at=datetime.now(timezone.utc), chunking=self.chunking,
+                    retrieved_at=getattr(result,"retrieved_at",None) or datetime.now(timezone.utc), chunking=self.chunking,
                 )
             except KnowledgeError as error:
                 outcome = IngestionResult(source_id=source.source_id, status="rejected", error_code=error.code)

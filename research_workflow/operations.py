@@ -60,9 +60,11 @@ def checked_answer(candidate, context):
 
 class ResearchOperations:
     def __init__(self, retriever, *, budgets=None, experimental_selector=False, generation_enabled=False,
-                 adapter=None, clock=perf_counter):
+                 adapter=None, clock=perf_counter, relaxed_evidence_gate=False):
         if type(experimental_selector) is not bool or type(generation_enabled) is not bool:
             raise ValueError("Workflow options must be booleans")
+        if type(relaxed_evidence_gate) is not bool or relaxed_evidence_gate and experimental_selector:
+            raise ValueError("The relaxed gate requires a boolean and cannot combine with the legacy selector")
         if generation_enabled and not isinstance(adapter, GenerationAdapter):
             raise ValueError("Generation requires an explicitly supplied GenerationAdapter")
         self.retriever = retriever
@@ -71,6 +73,7 @@ class ResearchOperations:
         self.generation_enabled = generation_enabled
         self.adapter = adapter
         self.clock = clock
+        self.relaxed_evidence_gate = relaxed_evidence_gate
 
     def initial_state(self, query) -> ResearchState:
         validate_search(query, self.budgets.candidate_depth, 0)
@@ -117,6 +120,10 @@ class ResearchOperations:
 
     def _prepare(self, state):
         options = {"max_chunks": self.budgets.context_chunks, "max_chars": self.budgets.context_chars}
+        if self.relaxed_evidence_gate:
+            # Opt-in development hypothesis: literal word coverage is not answerability.
+            # Keep score, retrieval, packing, citation validation and all budgets unchanged.
+            options["min_coverage"] = 0.5
         if self.experimental_selector:
             context, selected, conflict = EvidencePipeline(self.retriever, depth=self.budgets.candidate_depth,
                                                            **options).prepare(state["query"], state["hits"])

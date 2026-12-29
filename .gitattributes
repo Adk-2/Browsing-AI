@@ -1,0 +1,2 @@
+# Frozen evaluation fixtures are hashed byte-for-byte on every platform.
+answer_quality/fixtures/*.json -text

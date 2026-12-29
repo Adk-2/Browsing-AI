@@ -1,0 +1,57 @@
+{
+  "snapshot_id": "m17-curated-public-v1",
+  "reviewed_on": "2026-12-29",
+  "sensitivity": "approved_public_and_authored_non_sensitive",
+  "provenance": "Compact authored summaries of the three official HTTPX pages reviewed on this date, plus clearly synthetic conflict memos. Not a verbatim page archive or the discarded Milestone 15 corpus. No network fetch occurs in evaluation.",
+  "sources": [
+    {
+      "source_id": "httpx-environment",
+      "url": "https://www.python-httpx.org/environment_variables/",
+      "title": "Environment variables (curated public summary)",
+      "kind": "public_documentation_summary",
+      "content": "Environment variables are used by default. To ignore environment variables, trust_env has to be set False.\nA client can use httpx.Client(trust_env=False); a top-level request can also supply trust_env=False.\nHTTP_PROXY, HTTPS_PROXY and ALL_PROXY configure proxies. NO_PROXY bypasses proxies for listed hosts. SSL_CERT_FILE selects a CA certificate file; SSL_CERT_DIR selects a certificate directory."
+    },
+    {
+      "source_id": "httpx-timeouts",
+      "url": "https://www.python-httpx.org/advanced/timeouts/",
+      "title": "Timeouts (curated public summary)",
+      "kind": "public_documentation_summary",
+      "content": "The default behavior is to raise a TimeoutException after 5 seconds of network inactivity.\nConfiguration example: client = httpx.Client(timeout=10.0) sets a default timeout of ten seconds on that configured client. This example overrides the library behavior.\nPassing timeout=None disables timeouts.\nThe connect timeout bounds connection establishment. The read timeout bounds the wait for each received data chunk. The write timeout bounds sending each data chunk. The pool timeout bounds waiting to acquire a pooled connection. An inactivity timeout does not establish a total request deadline."
+    },
+    {
+      "source_id": "httpx-limits",
+      "url": "https://www.python-httpx.org/advanced/resource-limits/",
+      "title": "Resource limits (curated public summary)",
+      "kind": "public_documentation_summary",
+      "content": "The max_connections setting caps simultaneous connections; its library default is 100. None removes this connection cap.\nThe max_keepalive_connections setting caps retained keep-alive connections; its library default is 20.\nThe keepalive_expiry setting limits idle keep-alive lifetime; its library default is 5 seconds.\nConfiguration example: httpx.Limits(max_keepalive_connections=5, max_connections=10) overrides the defaults. These example values do not redefine the library defaults."
+    },
+    {
+      "source_id": "demo-conflict-a",
+      "url": "https://example.org/evaluation/development-a",
+      "title": "Synthetic development memo A",
+      "kind": "authored_synthetic",
+      "content": "For the synthetic Cedar service, the default retention period is 14 days. This memo provides no precedence rule."
+    },
+    {
+      "source_id": "demo-conflict-b",
+      "url": "https://example.org/evaluation/development-b",
+      "title": "Synthetic development memo B",
+      "kind": "authored_synthetic",
+      "content": "For the synthetic Cedar service, the default retention period is 30 days. This memo provides no precedence rule."
+    },
+    {
+      "source_id": "heldout-conflict-a",
+      "url": "https://example.org/evaluation/heldout-a",
+      "title": "Synthetic held-out memo A",
+      "kind": "authored_synthetic",
+      "content": "The synthetic Larch service permits a default of 8 parallel workers. Neither memo establishes which statement supersedes the other."
+    },
+    {
+      "source_id": "heldout-conflict-b",
+      "url": "https://example.org/evaluation/heldout-b",
+      "title": "Synthetic held-out memo B",
+      "kind": "authored_synthetic",
+      "content": "The synthetic Larch service permits a default of 12 parallel workers. Neither memo establishes which statement supersedes the other."
+    }
+  ]
+}

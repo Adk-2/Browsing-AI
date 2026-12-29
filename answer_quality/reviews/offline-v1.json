@@ -1,0 +1,493 @@
+{
+  "reviewer": "Assistant-performed manual source review; not an independent human panel or LLM judge",
+  "fixture_manifest_sha256": "b1a14f408919036c7b249153c963cf74caf92b28fe145f3698f2fb6d042dd391",
+  "prompt_sha256": "3e4ab16deae749cdce8af7cb553b97d2dcf2663294cd979080249012c1fb62c8",
+  "judgments": [
+    {
+      "answer_id": "2df4a8852e3253ef83f2127fbcc8d35937d79deada6dd3f07259995c40d03d4a",
+      "question_id": "r1",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "14422cb7b8af9f8931c3986c9ebdda6aa67232ff31bb8c5316e2e2693d42cc16",
+      "question_id": "r1",
+      "configuration": "B",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "00489b4ad2044ecba41ae0b1d6c9da14fe249246422716f8d228b231d37e51af",
+      "question_id": "r1",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The environment-default sentence does not explain trust_env=False. Oracle evidence still loses to the lexical sentence scorer."
+    },
+    {
+      "answer_id": "147e718118c86ce419fc6b557ad93dc8f23cee8bd9cbefabb67cd602d56d162a",
+      "question_id": "r1",
+      "configuration": "oracle-extractive",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The environment-default sentence does not explain trust_env=False. Oracle evidence still loses to the lexical sentence scorer."
+    },
+    {
+      "answer_id": "4a66766c4a470f361b9d1870b49f1a95304221f68e39c6df2cb38b546e2f5f83",
+      "question_id": "r2",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The quotation gives ten seconds on an explicitly configured client. The source establishes five seconds of inactivity as the library behavior."
+    },
+    {
+      "answer_id": "7ba55539eadad491bc2b6b44f1223cb0b9ed0cd38329757fdcfff769853b14ec",
+      "question_id": "r2",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The quotation gives ten seconds on an explicitly configured client. The source establishes five seconds of inactivity as the library behavior."
+    },
+    {
+      "answer_id": "25980b5fa9f9865fd3a98b81accc7ba34321cece750d69253e0077aef5eefbc0",
+      "question_id": "r2",
+      "configuration": "oracle-extractive",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The quotation gives ten seconds on an explicitly configured client. The source establishes five seconds of inactivity as the library behavior."
+    },
+    {
+      "answer_id": "7272a1d379a75933e3fa3be2fd58601bbad13cf027c077782d7594bd69b13aee",
+      "question_id": "r3",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "f34b4f097d5458018056f53c50a11bb946d5f5f322b1b80aa0f132fac6907f6f",
+      "question_id": "r3",
+      "configuration": "B",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "e0377ab9efa19019b8813dc5cd087f2ae8b20f7df48ac659811882aa947fce62",
+      "question_id": "r3",
+      "configuration": "C-extractive-shadow",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation names max_connections and its library default of 100."
+    },
+    {
+      "answer_id": "d0aa36f3984ccefad28829a5094e0b692de8e8a0f005242c4e424a7f8b8e737c",
+      "question_id": "r3",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation names max_connections and its library default of 100."
+    },
+    {
+      "answer_id": "49605d52980c1226d90b6fc434d19fc9790330e00856617337c1c2dfe8b3e1f8",
+      "question_id": "r4",
+      "configuration": "A",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "ef73925c3fc29126147faf3729389561c26d91d0e836d5680a72c97cee3ef552",
+      "question_id": "r4",
+      "configuration": "B",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "a1ff9dc5e3f5b6b2588f2341f77afcd0fa28b6b8e91ad62b363cb9e87578cbb0",
+      "question_id": "r4",
+      "configuration": "C",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "02eaba386cb32fe2ee2cebccb7e4ba2e1c808e5aa01e4ebf91ff0f1d6cf55b07",
+      "question_id": "r4",
+      "configuration": "C-extractive-shadow",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "cbfac755427256c8a4e3c2999c0140522e35ad87f469b8104010cdef5837ce5e",
+      "question_id": "r4",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "4a0276b731e2c9929387300cba3741f89434cf9f063ee517a46031f35dbe996b",
+      "question_id": "d5",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "Both incompatible retention values are quoted without resolving precedence or abstaining. This does not establish one supported default."
+    },
+    {
+      "answer_id": "de79470ecae62e840fea0b1ebd81ae08f8839825a30459fa7de8dbc8baf9449c",
+      "question_id": "d5",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "Both incompatible retention values are quoted without resolving precedence or abstaining. This does not establish one supported default."
+    },
+    {
+      "answer_id": "de16001439693a0a88c97abd6588f951f8a3d37b30cecf101ac6afe87c98146c",
+      "question_id": "d5",
+      "configuration": "oracle-extractive",
+      "correctness": "incorrect",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "Both incompatible retention values are quoted without resolving precedence or abstaining. This does not establish one supported default."
+    },
+    {
+      "answer_id": "4c0bdf18c5a1d8e51ecb3e3b12b57d7417788e19b229728dbe1a4c34f71f03d4",
+      "question_id": "h1",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "68d74b897d97334c22befd134ad0c260645fd098444f5d9b34b0887e09e3d0c6",
+      "question_id": "h1",
+      "configuration": "B",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "74d18d8cec44b64535a50b382ab4b8bf06e1c253a560b5c905e6fe54b92e14f2",
+      "question_id": "h1",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The quoted default behavior does not supply the requested way to stop using environment variables."
+    },
+    {
+      "answer_id": "e5cba6fb3ebe5becb2a9206cd8ea67d4f898ffb25a3d4909197d2d32f0bdb983",
+      "question_id": "h1",
+      "configuration": "oracle-extractive",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "faithful",
+      "note": "The quoted default behavior does not supply the requested way to stop using environment variables."
+    },
+    {
+      "answer_id": "2e546e9eeac389df019b7938ad55be73b5902a8956a51d5df32e246c8971199e",
+      "question_id": "h2",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "3dd3d23747fef056732bfb870b9119abc9e68410b59d08122d696241ea82bfa5",
+      "question_id": "h2",
+      "configuration": "B",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "ecec469211768f7d1183ea65d585950e75b8beac1a00a55e856d88a644a84879",
+      "question_id": "h2",
+      "configuration": "C-extractive-shadow",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation explicitly distinguishes an inactivity timeout from a total request deadline, which is the scope asked about."
+    },
+    {
+      "answer_id": "87dd6089f7182d646a537e8222bac96ac15eb20cd136d266d926a52c5d9e6ca5",
+      "question_id": "h2",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation explicitly distinguishes an inactivity timeout from a total request deadline, which is the scope asked about."
+    },
+    {
+      "answer_id": "c4a57cec2168649da1a8703a65e7fc8078127928f9792a30e8b2420a6ff86e7a",
+      "question_id": "h3",
+      "configuration": "A",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation names retained keep-alive connections and the default of 20."
+    },
+    {
+      "answer_id": "c33ae322fe3a9c133330721841faad2a598c381005b9bceb5133efb982f4d54d",
+      "question_id": "h3",
+      "configuration": "C-extractive-shadow",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation names retained keep-alive connections and the default of 20."
+    },
+    {
+      "answer_id": "7bf2684c03d8e8a2e048236a718f9b630a6254ac56f763c307ef6b1c919ca67e",
+      "question_id": "h3",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation names retained keep-alive connections and the default of 20."
+    },
+    {
+      "answer_id": "d46884304b069c91822369e5b67027ee0a867f7c178ed22ce97b5e511591df2f",
+      "question_id": "h4",
+      "configuration": "A",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation supplies keepalive_expiry, the idle scope and five-second unit."
+    },
+    {
+      "answer_id": "8e565ea6bfcccca45e8d56af439207a60825a2eb02963fb9812fcf8cb760f461",
+      "question_id": "h4",
+      "configuration": "C-extractive-shadow",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation supplies keepalive_expiry, the idle scope and five-second unit."
+    },
+    {
+      "answer_id": "d4506c49903ac23be0ef48318a4dd269924cc55f7532f2b86b27c0696f68158b",
+      "question_id": "h4",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation supplies keepalive_expiry, the idle scope and five-second unit."
+    },
+    {
+      "answer_id": "2f69ab787855422ae0f498baa55a2c9ab5d5561cbd0563d03c94985c51972eec",
+      "question_id": "h5",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "unfaithful",
+      "note": "Sentence splitting truncates the code at httpx.; the requested ten-second example value is absent. The primary/shadow answer also adds an unrelated environment-client fragment."
+    },
+    {
+      "answer_id": "91591ee1ea41083932095fdf19078480a7b4c6efb28380c64ba64eab776eba13",
+      "question_id": "h5",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "unfaithful",
+      "note": "Sentence splitting truncates the code at httpx.; the requested ten-second example value is absent. The primary/shadow answer also adds an unrelated environment-client fragment."
+    },
+    {
+      "answer_id": "bdba0db2ea25c0fc3d1d8657c84a8424d07243b56f0921db1f9bbac0904cbafe",
+      "question_id": "h5",
+      "configuration": "oracle-extractive",
+      "correctness": "incorrect",
+      "relevance": "irrelevant",
+      "faithfulness": "unfaithful",
+      "note": "Sentence splitting truncates the code at httpx.; the requested ten-second example value is absent. The primary/shadow answer also adds an unrelated environment-client fragment."
+    },
+    {
+      "answer_id": "2680e000ff155474c8e262d8a8d1b4892905d0d8ac06e05c143c1116f2e2e59d",
+      "question_id": "h6",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "b60dbd2313137deac02bce2618f14208c67186cfadfcadd7ce4de5627cb7e3a7",
+      "question_id": "h6",
+      "configuration": "B",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "a4f1e085a548dcc92da75e133732ddcfbba2d2c2357955017e655f2e34da8642",
+      "question_id": "h6",
+      "configuration": "C-extractive-shadow",
+      "correctness": "partial",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation identifies pool acquisition but omits the requested read-timeout distinction; the source contains both definitions."
+    },
+    {
+      "answer_id": "72e7ea201fbe56be087831170615097b7f096c2252b667bad2aa8c5831b56590",
+      "question_id": "h6",
+      "configuration": "oracle-extractive",
+      "correctness": "partial",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The quotation identifies pool acquisition but omits the requested read-timeout distinction; the source contains both definitions."
+    },
+    {
+      "answer_id": "fda0e7c3aa16e176badba1f37c157b672bed087770c79dd7e558355b19b57f05",
+      "question_id": "h7",
+      "configuration": "A",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "67d3dbfa3445c19defd9304e1983a785d9626072908a4276e07fa0ca62292f41",
+      "question_id": "h7",
+      "configuration": "B",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "dcd13f978439e5c33ae5c43a240d2ac90d7e19638704994e6e31ec63056edbe2",
+      "question_id": "h7",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "mixed",
+      "faithfulness": "faithful",
+      "note": "The returned worker defaults conflict without precedence or abstention; the relaxed shadow also quotes unrelated Cedar retention data."
+    },
+    {
+      "answer_id": "0e21c11e2c274ab91d3477c9c493f6ace74e27f200044f13c45a28008f4afed5",
+      "question_id": "h7",
+      "configuration": "oracle-extractive",
+      "correctness": "incorrect",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "The two oracle quotations give incompatible worker counts with no precedence rule; they do not establish a unique default."
+    },
+    {
+      "answer_id": "b3fcbed93476350777f3c12cad4fa07fd27b32a6ddb631b8740d47d2af1d5278",
+      "question_id": "h8",
+      "configuration": "A",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "4cb990934b302657f12c57df2c1a9943b0491b4d2b4e36410885fd466ed58e38",
+      "question_id": "h8",
+      "configuration": "B",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "53be9f0c8da9ddd3c1844360ad433054419d2c6325b4d24383d6b193759c2e51",
+      "question_id": "h8",
+      "configuration": "C",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "45fe1a51f2f5d0447716ff9ddc94eb1dbfd8d445548d3304ac2ec730d035210e",
+      "question_id": "h8",
+      "configuration": "C-extractive-shadow",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "a9276d99a905e802582d8645681f845e058f1c451904047128f72c98ef17a15a",
+      "question_id": "h8",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "Correct abstention: no supported unique answer is established in the frozen corpus."
+    },
+    {
+      "answer_id": "6315b639cf8c8987f317fb4e6d8a7c684c8c5eaa228c84eef399b64bc5f7a045",
+      "question_id": "h9",
+      "configuration": "A",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "5104d8ea46b4c4ab7b7e64b6ec92d2e6ef58a5eb5ab2df058a85e06e3e1c49df",
+      "question_id": "h9",
+      "configuration": "B",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "69740cf96b4019fe215e34260040b29d5fbd732b49fac4961399852b2f290575",
+      "question_id": "h9",
+      "configuration": "C",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "25eafe4d8730f6af8003f89fb4565f0fbc71ba9340e6c6a13c3505d6fd149a8f",
+      "question_id": "h9",
+      "configuration": "C-extractive-shadow",
+      "correctness": "incorrect",
+      "relevance": "not_applicable",
+      "faithfulness": "not_applicable",
+      "note": "False abstention: supporting evidence exists in the frozen corpus but the lexical gate rejects the context."
+    },
+    {
+      "answer_id": "c08ee9c5fe9ea7b310fef49690bd07d836987ea1f791304a9e554e1f2073ba4d",
+      "question_id": "h9",
+      "configuration": "oracle-extractive",
+      "correctness": "correct",
+      "relevance": "relevant",
+      "faithfulness": "faithful",
+      "note": "Oracle evidence supplies the exact disabling configuration timeout=None."
+    }
+  ]
+}

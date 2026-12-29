@@ -1,5 +1,10 @@
 # Milestone 10: local FastAPI backend
 
+Milestone 18 adds a separate offline-only web entry point, `python -m api.web`,
+serving the React production build and narrow approved-collection research routes.
+All routes described here remain intact. See the
+[WebWeaver integration guide](../frontend/README.md) for startup and security boundaries.
+
 Milestone 11 adds background jobs while preserving these routes. See
 [background jobs and SSE](JOBS.md) for queue/worker configuration, new endpoints,
 progress replay, lifecycle, cancellation and the local streaming demonstration.

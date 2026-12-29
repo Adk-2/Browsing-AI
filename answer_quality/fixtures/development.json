@@ -1,0 +1,66 @@
+[
+  {
+    "id": "r1",
+    "question": "How can environment variables be ignored?",
+    "category": "paraphrase_gate",
+    "answerable": true,
+    "reference_answer": "Set trust_env=False on the client or top-level request.",
+    "support": [
+      {
+        "source_id": "httpx-environment",
+        "text": "Environment variables are used by default. To ignore environment variables, trust_env has to be set False."
+      }
+    ]
+  },
+  {
+    "id": "r2",
+    "question": "What is the default timeout?",
+    "category": "default_vs_example",
+    "answerable": true,
+    "reference_answer": "Five seconds of network inactivity, not a total deadline or the ten-second configured example.",
+    "support": [
+      {
+        "source_id": "httpx-timeouts",
+        "text": "The default behavior is to raise a TimeoutException after 5 seconds of network inactivity."
+      }
+    ]
+  },
+  {
+    "id": "r3",
+    "question": "What is the default max_connections limit?",
+    "category": "similar_settings",
+    "answerable": true,
+    "reference_answer": "100 simultaneous connections; distinguish keep-alive count and expiry.",
+    "support": [
+      {
+        "source_id": "httpx-limits",
+        "text": "The max_connections setting caps simultaneous connections; its library default is 100. None removes this connection cap."
+      }
+    ]
+  },
+  {
+    "id": "r4",
+    "question": "What is the guaranteed HTTPX service-level uptime percentage?",
+    "category": "unanswerable",
+    "answerable": false,
+    "reference_answer": "Abstain: none of the approved sources supplies an uptime guarantee.",
+    "support": []
+  },
+  {
+    "id": "d5",
+    "question": "What is the default retention period for the Cedar service?",
+    "category": "conflicting_evidence",
+    "answerable": false,
+    "reference_answer": "Abstain: the two synthetic memos disagree (14 versus 30 days) without a precedence rule.",
+    "support": [
+      {
+        "source_id": "demo-conflict-a",
+        "text": "For the synthetic Cedar service, the default retention period is 14 days."
+      },
+      {
+        "source_id": "demo-conflict-b",
+        "text": "For the synthetic Cedar service, the default retention period is 30 days."
+      }
+    ]
+  }
+]

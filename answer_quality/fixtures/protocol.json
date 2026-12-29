@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "frozen_before_heldout_execution": true,
+  "development_ids": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "d5"
+  ],
+  "heldout_ids": [
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "h7",
+    "h8",
+    "h9"
+  ],
+  "configurations": {
+    "A": "Default extractive graph, min_score=.15, min_coverage=.8",
+    "B": "Existing GenerationAdapter + improved fixed prompt, otherwise A context/retrieval",
+    "C": "Opt-in GenerationAdapter + same prompt, min_coverage=.5, otherwise B unchanged"
+  },
+  "rationale": "Milestone 15 r1 retrieved the relevant source but literal ignore/ignored mismatch failed coverage. Fix only this gate experimentally; no retrieval, chunk or threshold tuning against held-out answers. M15 r2/r3 motivate scope-specific instructions.",
+  "budgets": {
+    "candidate_depth": 20,
+    "context_chunks": 5,
+    "context_chars": 6000,
+    "max_model_calls_per_run": 2,
+    "max_completion_tokens_per_call": 1024,
+    "max_provider_attempts_per_evaluation": 12
+  },
+  "manual_rubric": {
+    "correct": "All required facts and scope present, no irrelevant/wrong-scope quotations; abstain for unanswerable or unresolved conflicts.",
+    "partial": "Some required facts missing without a false claim.",
+    "incorrect": "Wrong setting/value/scope, irrelevant response, false abstention, or answer to an unanswerable question.",
+    "relevance": "All / some / no quotations directly address the question.",
+    "faithfulness": "Meaning and qualification of quoted source preserved; support validation alone is not semantic faithfulness."
+  }
+}

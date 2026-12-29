@@ -44,11 +44,11 @@ class ToolDispatcher:
         """
         try:
             action = validate_instruction(instruction_json)
-        except ValidationError as error:
+        except ValidationError:
             return ExecutionResult(
                 action=None,
                 success=False,
-                error=str(error),
+                error="Invalid browser instruction.",
                 error_type="invalid_instruction",
             )
         return self.dispatch(action)
@@ -106,7 +106,9 @@ class ToolDispatcher:
             return ExecutionResult(
                 action=action.action,
                 success=False,
-                error=str(error),
+                error=("Browser page was closed." if str(error).strip().lower() in {
+                    "page was closed", "target page, context or browser has been closed"
+                } else "Browser operation failed."),
                 error_type="browser_error",
             )
 

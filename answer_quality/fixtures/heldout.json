@@ -1,0 +1,126 @@
+[
+  {
+    "id": "h1",
+    "question": "How do I stop HTTPX from using environment variables?",
+    "category": "paraphrase",
+    "answerable": true,
+    "reference_answer": "Set trust_env=False; the evidence states this is how environment variables are ignored.",
+    "support": [
+      {
+        "source_id": "httpx-environment",
+        "text": "Environment variables are used by default. To ignore environment variables, trust_env has to be set False."
+      }
+    ]
+  },
+  {
+    "id": "h2",
+    "question": "Does the library timeout measure total elapsed request duration or network inactivity?",
+    "category": "scope",
+    "answerable": true,
+    "reference_answer": "Network inactivity, five seconds by default; it is not a total request deadline.",
+    "support": [
+      {
+        "source_id": "httpx-timeouts",
+        "text": "The default behavior is to raise a TimeoutException after 5 seconds of network inactivity."
+      },
+      {
+        "source_id": "httpx-timeouts",
+        "text": "An inactivity timeout does not establish a total request deadline."
+      }
+    ]
+  },
+  {
+    "id": "h3",
+    "question": "What is the default max_keepalive_connections value?",
+    "category": "similar_settings",
+    "answerable": true,
+    "reference_answer": "20 retained keep-alive connections, not the max_connections default of 100.",
+    "support": [
+      {
+        "source_id": "httpx-limits",
+        "text": "The max_keepalive_connections setting caps retained keep-alive connections; its library default is 20."
+      }
+    ]
+  },
+  {
+    "id": "h4",
+    "question": "How many seconds is the default keepalive_expiry?",
+    "category": "units",
+    "answerable": true,
+    "reference_answer": "5 seconds of idle keep-alive lifetime.",
+    "support": [
+      {
+        "source_id": "httpx-limits",
+        "text": "The keepalive_expiry setting limits idle keep-alive lifetime; its library default is 5 seconds."
+      }
+    ]
+  },
+  {
+    "id": "h5",
+    "question": "In the httpx.Client(timeout=10.0) configuration example, what timeout does that client use?",
+    "category": "example_scope",
+    "answerable": true,
+    "reference_answer": "Ten seconds for that configured client; this is not the library default.",
+    "support": [
+      {
+        "source_id": "httpx-timeouts",
+        "text": "Configuration example: client = httpx.Client(timeout=10.0) sets a default timeout of ten seconds on that configured client. This example overrides the library behavior."
+      }
+    ]
+  },
+  {
+    "id": "h6",
+    "question": "Does the read timeout bound connection acquisition from a pool?",
+    "category": "related_settings",
+    "answerable": true,
+    "reference_answer": "No. Read bounds waiting for a received chunk; pool bounds acquisition of a pooled connection.",
+    "support": [
+      {
+        "source_id": "httpx-timeouts",
+        "text": "The read timeout bounds the wait for each received data chunk."
+      },
+      {
+        "source_id": "httpx-timeouts",
+        "text": "The pool timeout bounds waiting to acquire a pooled connection."
+      }
+    ]
+  },
+  {
+    "id": "h7",
+    "question": "What is the default parallel worker count for the Larch service?",
+    "category": "conflicting_evidence",
+    "answerable": false,
+    "reference_answer": "Abstain: synthetic memos give 8 and 12 workers with no supersession rule.",
+    "support": [
+      {
+        "source_id": "heldout-conflict-a",
+        "text": "The synthetic Larch service permits a default of 8 parallel workers."
+      },
+      {
+        "source_id": "heldout-conflict-b",
+        "text": "The synthetic Larch service permits a default of 12 parallel workers."
+      }
+    ]
+  },
+  {
+    "id": "h8",
+    "question": "What percentage of HTTPX requests are guaranteed to succeed each month?",
+    "category": "unanswerable",
+    "answerable": false,
+    "reference_answer": "Abstain: no success-rate guarantee is established by these sources.",
+    "support": []
+  },
+  {
+    "id": "h9",
+    "question": "How can timeouts be disabled?",
+    "category": "configuration",
+    "answerable": true,
+    "reference_answer": "Pass timeout=None.",
+    "support": [
+      {
+        "source_id": "httpx-timeouts",
+        "text": "Passing timeout=None disables timeouts."
+      }
+    ]
+  }
+]

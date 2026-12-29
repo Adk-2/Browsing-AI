@@ -96,10 +96,10 @@ def tool_call_to_action(tool_call: Any) -> ToolAction:
     except (KeyError, AttributeError, TypeError) as error:
         raise MalformedToolCallError(
             "The tool call is missing a function name or arguments."
-        ) from error
+        ) from None
 
-    if name not in SUPPORTED_TOOL_NAMES:
-        raise MalformedToolCallError(f"Unsupported tool name: {name}")
+    if not isinstance(name,str) or name not in SUPPORTED_TOOL_NAMES:
+        raise MalformedToolCallError("Unsupported browser tool.")
 
     try:
         argument_values = (
@@ -115,4 +115,4 @@ def tool_call_to_action(tool_call: Any) -> ToolAction:
     except (json.JSONDecodeError, TypeError, ValueError, ValidationError) as error:
         raise MalformedToolCallError(
             "The tool call arguments do not match a browser action."
-        ) from error
+        ) from None

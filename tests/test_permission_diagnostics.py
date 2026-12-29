@@ -92,8 +92,9 @@ class PermissionDiagnosticsTests(unittest.TestCase):
         self.assertIn("placeholder=Search the local demo", feedback)
         self.assertNotIn("#search-button", feedback)
         trace = "\n".join(logs.output)
-        for required in ("iteration=1", "requested_tool=fill", "#query", "permission_denied", "corrective_feedback=", "executed_tool=click"):
+        for required in ("iteration=1", "requested_tool=fill", "[REDACTED selector]", "permission_denied", "corrective_feedback=", "executed_tool=click"):
             self.assertIn(required, trace)
+        self.assertNotIn("#query",trace)  # Even a simple model-controlled ID may contain a secret.
 
     def test_repeated_selector_denials_stop_after_three_calls_without_dispatch(self):
         client = Mock()

@@ -20,6 +20,12 @@ from .job_routes import router as job_router
 
 
 ERRORS = {
+    "collection_unavailable": (404, "This approved research collection is unavailable."),
+    "public_fetch_consent_required": (422, "Confirm public fetching for this research request."),
+    "public_fetch_failed": (502, "The approved public collection could not be fetched completely."),
+    "research_busy": (429, "Another research request is active. Try again shortly."),
+    "research_unavailable": (503, "Research is unavailable. Check server dependencies and try again."),
+    "frontend_unavailable": (503, "Build the frontend first: npm ci and npm run build in frontend."),
     "invalid_request": (422, "Request validation failed."),
     "task_not_found": (404, "Task was not found."),
     "task_busy": (409, "Another task is active. Try again after it finishes."),
@@ -81,7 +87,7 @@ class LocalRequestBoundary:
         ):
             await error_response("local_requests_only")(scope, receive, send)
             return
-        if scope["method"] == "POST" and scope["path"] in {"/tasks", "/jobs"}:
+        if scope["method"] == "POST" and scope["path"] in {"/tasks", "/jobs", "/research/query"}:
             content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if content_type != "application/json":
                 await error_response("json_required")(scope, receive, send)
