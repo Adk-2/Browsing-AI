@@ -88,7 +88,8 @@ class LocalRequestBoundary:
         ):
             await error_response("local_requests_only")(scope, receive, send)
             return
-        if scope["method"] == "POST" and scope["path"] in {"/tasks", "/jobs", "/research/query"}:
+        if scope["method"] == "POST" and scope["path"] in {
+                "/tasks", "/jobs", "/research/query", "/research/internet/search", "/research/internet/answer"}:
             content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if content_type != "application/json":
                 await error_response("json_required")(scope, receive, send)

@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { api, date, label, message, post } from './api';
 import type { Action, Collection, Collections, Job, Page, Research, Task } from './api';
 import { useJob } from './useJob';
+import { InternetResearch } from './InternetResearch';
 
 type Section = 'research' | 'browser' | 'history';
 const titles: Record<Section, string> = { research: 'Research workspace', browser: 'Browser tasks', history: 'Task history' };
@@ -26,6 +27,15 @@ function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) 
 }
 
 function ResearchWorkspace() {
+  const [mode, setMode] = useState('offline');
+  return <><div className="research-mode"><label htmlFor="research-mode">Research mode</label>
+    <select id="research-mode" value={mode} onChange={event => setMode(event.target.value)}>
+      <option value="offline">Offline demo / approved collections</option><option value="internet">Live internet research</option>
+    </select></div><div hidden={mode !== 'offline'}><OfflineResearchWorkspace /></div>
+    {mode === 'internet' && <InternetResearch />}</>;
+}
+
+function OfflineResearchWorkspace() {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [collectionId, setCollectionId] = useState('station-fixtures');
   const [question, setQuestion] = useState('');
@@ -231,7 +241,7 @@ export function App() {
     <span className="nav-label">WORKSPACE</span><nav aria-label="Workspace">{(['research', 'browser', 'history'] as const).map(item => <button key={item} className={section === item ? 'active' : ''} aria-current={section === item ? 'page' : undefined} onClick={() => setSection(item)}><Icon name={item} />{titles[item]}<span aria-hidden="true">↗</span></button>)}</nav>
     <div className="sidebar-bottom"><span className="local-dot" />Local-first workspace<p>Approved sources.<br />Visible progress.<br />Your machine.</p><span className="version">MILESTONE 18 · WEBWEAVER</span></div>
   </aside><div className="app-body"><header className="topbar"><span>Workspace <span className="slash">/</span> <strong>{titles[section]}</strong></span><span className={`connection ${online === false ? 'offline' : ''}`} role="status"><span className="local-dot" />{online === null ? 'Connecting' : online ? 'Local server connected' : 'Server disconnected'}</span></header>
-    <main id="main"><div className="workspace-topline"><span>YOUR LOCAL RESEARCH DESK</span><Badge>Live LLM disabled</Badge></div>
+    <main id="main"><div className="workspace-topline"><span>YOUR LOCAL RESEARCH DESK</span><Badge>Live research requires activation</Badge></div>
       {online === false && <div className="error" role="alert">Local server disconnected. Your results remain in this tab. <button onClick={() => setProbe(value => value + 1)}>Retry connection</button></div>}
       <div hidden={section !== 'research'}><ResearchWorkspace /></div><div hidden={section !== 'browser'}><BrowserTasks /></div><div hidden={section !== 'history'}><TaskHistory active={section === 'history'} /></div>
       <footer>Built around evidence. Designed to stay local.<span>WebWeaver / 18</span></footer>

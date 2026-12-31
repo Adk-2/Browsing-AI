@@ -13,6 +13,7 @@ from starlette.datastructures import MutableHeaders
 from .main import create_app
 from .research import WebResearchService, load_public_policy, router
 from .observability import configure_logs
+from research.internet import InternetResearchService
 
 
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -45,6 +46,7 @@ def create_web_app(database_path=None, *, public_policy=None):
     app = create_app(database_path, model_mode="offline")
     app.title = "WebWeaver — local research workspace"
     app.state.web_research = WebResearchService(public_policy, telemetry=app.state.telemetry)
+    app.state.internet_research = InternetResearchService()
     app.include_router(router)
 
     @app.get("/diagnostics/metrics", include_in_schema=False)

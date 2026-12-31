@@ -1,5 +1,10 @@
 # WebWeaver
 
+Internet research Increment 1 is implemented as an explicit opt-in alongside the
+existing offline demo. See [setup, limits and observed validation](docs/internet-research.md).
+The historical portfolio description and milestone measurements below describe the
+previous offline application; they do not establish live research acceptance.
+
 **A local-first research and browser automation engineering portfolio.**
 
 WebWeaver connects a React workspace to a constrained Python browser agent,

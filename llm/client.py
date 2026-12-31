@@ -65,6 +65,7 @@ class LLMClient:
         model: str | None = None,
         timeout_seconds: float = 30.0,
         groq_client: Any | None = None,
+        http_client: Any | None = None,
         reasoning_effort: str = "low",
         max_completion_tokens: int = 1024,
         response_format: dict[str, Any] | None = None,
@@ -90,11 +91,10 @@ class LLMClient:
                 "GROQ_API_KEY is required. Set it in the environment or .env."
             )
 
-        self._client = Groq(
-            api_key=resolved_api_key,
-            timeout=timeout_seconds,
-            max_retries=0,
-        )
+        options = {"api_key": resolved_api_key, "timeout": timeout_seconds, "max_retries": 0}
+        if http_client is not None:
+            options["http_client"] = http_client
+        self._client = Groq(**options)
 
     def close(self) -> None:
         """Release this client's HTTP transport when a request-owned run finishes."""

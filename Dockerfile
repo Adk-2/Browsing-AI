@@ -38,6 +38,7 @@ COPY memory/ /app/memory/
 COPY tools/ /app/tools/
 COPY knowledge/ /app/knowledge/
 COPY public_research/ /app/public_research/
+COPY research/ /app/research/
 COPY research_workflow/ /app/research_workflow/
 COPY deployment/__init__.py deployment/healthcheck.py deployment/smoke.py /app/deployment/
 COPY tests/fixtures/interaction_demo.html /app/tests/fixtures/interaction_demo.html

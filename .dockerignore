@@ -25,6 +25,8 @@
 !knowledge/*.py
 !public_research/
 !public_research/*.py
+!research/
+!research/*.py
 !research_workflow/
 !research_workflow/*.py
 !answer_quality/

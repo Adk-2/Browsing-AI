@@ -21,6 +21,7 @@ from research_workflow.state import ResearchResult
 
 from .schemas import APIModel
 from .service import ServiceError
+from research.internet import ApprovalRequest, Discovery, InternetResult, SearchRequest
 
 
 class ResearchRequest(APIModel):
@@ -210,3 +211,19 @@ def collections(request: Request):
 @router.post("/query", response_model=ResearchResponse)
 async def research(payload: ResearchRequest, request: Request):
     return await request.app.state.web_research.run(payload)
+
+
+@router.get("/internet/status")
+def internet_status(request: Request):
+    return request.app.state.internet_research.status()
+
+
+@router.post("/internet/search", response_model=Discovery)
+async def internet_search(payload: SearchRequest, request: Request):
+    # Drain provider I/O before releasing the service's single active-run lock.
+    return await finish_task(request.app.state.internet_research.discover(payload))
+
+
+@router.post("/internet/answer", response_model=InternetResult)
+async def internet_answer(payload: ApprovalRequest, request: Request):
+    return await finish_task(request.app.state.internet_research.answer(payload))
